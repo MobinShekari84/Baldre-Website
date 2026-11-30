@@ -212,6 +212,18 @@ npm run dev -- -p 3000
 - [md-files/FOSCARINI_ARTISTIC_EDITION_SPEC.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/FOSCARINI_ARTISTIC_EDITION_SPEC.md)
 - [md-files/BACKUP_RESTORATION_GUIDE.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/BACKUP_RESTORATION_GUIDE.md)
 
+---
+
+## ۱۱. وضعیت استقرار روی Vercel و رفع نیاز به لاگین
+
+- **پروژه Vercel:** `amra-team/baldre-website` (متصل به مخزن `MobinShekari84/Baldre-Website`، دایرکتوری روت `frontend`)
+- **مشکل ریشه‌ای نیاز به لاگین:** قابلیت **Vercel Authentication (Require Log In)** تحت **Standard Protection** در مسیر `Settings -> Deployment Protection` فعال بود که لینک‌های Preview برنچ (`theme/foscarini-artistic`) را به صفحه لاگین Vercel (`vercel.com/sso-api`) ریدایرکت می‌کرد.
+- **راه‌حل اعمال‌شده:** غیرفعال‌سازی **Vercel Authentication -> Require Log In** و ذخیره تنظیمات در پنل Vercel.
+- **لینک‌های فعال و بدون نیاز به لاگین (تست‌شده با وضعیت HTTP 200):**
+  - لینک پیش‌نمایش برنچ `theme/foscarini-artistic`: `https://baldre-website-git-theme-foscarini-artistic-amra-team.vercel.app/`
+  - لینک اصلی Production (هماهنگ با بیلد کامیت `a2a16ee`): `https://baldre-website.vercel.app/`
+- **نکته فنی مشاهده‌شده در کنسول مرورگر:** در حالت دپلوی بدون متغیر `NEXT_PUBLIC_API_URL`، فراخوانی `http://127.0.0.1:8000/api/homepage/` با خطای `ERR_CONNECTION_REFUSED` مواجه می‌شود و سایت به صورت خودکار با دیتای پیش‌فرض توکار (`FALLBACK_HOMEPAGE_DATA`) بدون مشکل نمایشی رندر می‌شود؛ همچنین فایل `favicon.ico` روی دامنه ۴۰۴ برمی‌گرداند.
+
 
 
 
