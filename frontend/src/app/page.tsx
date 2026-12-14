@@ -179,6 +179,12 @@ export default function BaldrFoscariniEditorialHomePage() {
   // Homepage data from backend with instant fallback
   const [data, setData] = useState<HomepagePayload>(FALLBACK_HOMEPAGE_DATA);
 
+  const [previewSlug, setPreviewSlug] = useState('pendant');
+  const preview = data.categories.find(category => category.slug === previewSlug) ?? data.categories[0];
+  const shortNames: Record<string, string> = isFa
+    ? { pendant: 'آویز', magnetic: 'سقفی و ریلی', sculptural: 'رومیزی', 'wall-floor': 'دیواری و ایستاده', outdoor: 'فضای باز' }
+    : { pendant: 'Pendant', magnetic: 'Ceiling & track', sculptural: 'Table', 'wall-floor': 'Wall & floor', outdoor: 'Outdoor' };
+
   // Arrow icons matching language direction
   const ActionArrow = isFa ? ArrowUpLeft : ArrowUpRight;
 
@@ -540,7 +546,7 @@ export default function BaldrFoscariniEditorialHomePage() {
           <div className="max-w-2xl">
             {/* Layer 1: Kicker */}
             <span className="block text-xs uppercase tracking-widest text-white/70 font-mono mb-3">
-              {isFa ? 'استودیو روشنایی معماری بالدر — تهران ۲۰۲۶' : 'BALDR ARCHITECTURAL LIGHTING — 2026'}
+              BALDR LIGHTING STUDIO
             </span>
 
             {/* Layer 2 & 3: Headline with Red Arrow */}
@@ -577,10 +583,10 @@ export default function BaldrFoscariniEditorialHomePage() {
          ===================================================================== */}
       <section id="manifesto" className="spread">
         <div className="spread-inner">
-          <span className="spread-label">{isFa ? 'فلسفه نور و فرم | PHILOSOPHY' : 'COMMUNICATION | PHILOSOPHY'}</span>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <span lang="en" className="spread-label">STUDIO</span>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* 1/3 Text Column (4 cols) */}
-            <div className="lg:col-span-4 flex flex-col justify-between">
+            <div className="md:col-span-4 flex flex-col justify-between">
               <div>
                 {/* Layer 1: Kicker */}
                 
@@ -613,18 +619,14 @@ export default function BaldrFoscariniEditorialHomePage() {
             </div>
 
             {/* 2/3 Image Column (8 cols) */}
-            <div className="lg:col-span-8">
+            <div className="md:col-span-8">
               <Link href={aboutHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
-                <div className="aspect-[16/10] w-full overflow-hidden">
+                <div className="spread-image aspect-[16/10] w-full overflow-hidden">
                   <img loading="lazy" decoding="async"
                     src="/images/baldr-inspiration-magnet-system.webp"
                     alt="Baldr Lighting Philosophy"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
                   />
-                </div>
-                <div className="mt-3 flex items-center justify-between text-xs text-[#888888]">
-                  <span>{isFa ? 'سیستم ریل مگنتی ۴۸V وکتور در فضای معماری مدرن' : 'Vector 48V Magnetic Track System in Minimal Architecture'}</span>
-                  <span className="font-mono text-[11px]">TEHRAN, 2026</span>
                 </div>
               </Link>
             </div>
@@ -639,28 +641,25 @@ export default function BaldrFoscariniEditorialHomePage() {
          ===================================================================== */}
       <section id="projects-spread" className="spread">
         <div className="spread-inner">
-          <span className="spread-label">{isFa ? 'پروژه‌های شاخص معماری | PROJECTS' : 'ARCHITECTURE & CASE STUDIES | PROJECTS'}</span>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <span lang="en" className="spread-label">PROJECTS</span>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Side: Tall Vertical Photo (5 cols) */}
-            <div className="lg:col-span-5">
+            <div className="md:col-span-5">
               <Link href={projectsHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
-                <div className="aspect-[3/4] w-full overflow-hidden">
+                <div className="spread-image aspect-[3/4] w-full overflow-hidden">
                   <img loading="lazy" decoding="async"
                     src="/images/project-tehran-penthouse.webp"
                     alt="Tehran Contemporary Residence"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
                   />
                 </div>
-                <div className="mt-3 text-xs text-[#888888]">
-                  <span>{isFa ? 'پنت‌هاوس معاصر تهران — همنشینی سنگ، چوب گردو و نور وکتور' : 'Tehran Contemporary Residence — Travertine, Walnut & Vector'}</span>
-                </div>
               </Link>
             </div>
 
             {/* Right Side: Landscape Photo + Typographic Story Block (7 cols) */}
-            <div className="lg:col-span-7 flex flex-col justify-between gap-8">
+            <div className="md:col-span-7 flex flex-col justify-between gap-8">
               <Link href={projectsHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
-                <div className="aspect-[16/9] w-full overflow-hidden">
+                <div className="spread-image aspect-[16/9] w-full overflow-hidden">
                   <img loading="lazy" decoding="async"
                     src="/images/project-art-gallery.webp"
                     alt="Contemporary Art Gallery"
@@ -696,168 +695,18 @@ export default function BaldrFoscariniEditorialHomePage() {
         </div>
       </section>
 
-      {/* =====================================================================
-          SPREAD 3: FULL-BLEED PRODUCT IN-SITU INTERLUDE (Foscarini Section 3 Formula)
-          - Deep velvet dark background (#121214)
-          - Suspended linear fixture in authentic interior
-          - Floating 24px headline + subtle micro-spec footnote
-         ===================================================================== */}
       <section className="spread">
         <div className="spread-inner">
-          <span className="spread-label">{isFa ? 'محصول شاخص | PRODUCT' : 'PRODUCT | ARCHITECTURAL SUSPENSION'}</span>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Big Architectural Image (7 cols) */}
-            <div className="lg:col-span-7">
-              <Link href={`${productsBase}/vector-linear-suspension`} className="group block relative overflow-hidden border border-black/10 cursor-pointer">
-                <div className="aspect-[16/10] w-full overflow-hidden bg-black">
-                  <img loading="lazy" decoding="async"
-                    src="/images/baldr-wide-pendant.webp"
-                    alt="Vector Linear Suspension"
-                    className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-              </Link>
-            </div>
-
-            {/* Floating Editorial Narrative (5 cols) */}
-            <div className="lg:col-span-5">
-              
-
-              <Link
-                href={`${productsBase}/vector-linear-suspension`}
-                className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-4 cursor-pointer"
-              >
-                <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
-                  {isFa
-                    ? 'وکتور — نهایت خلوص فرم در خدمت نور معلق'
-                    : 'Vector — Pure weightless geometry serving architectural light'}
-                </h2>
-                <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-
-              <p className="text-[15px] text-black/70 leading-relaxed text-justify font-light mb-8">
-                {isFa
-                  ? 'بدنهٔ باریک وکتور بالای میز معلق می‌ماند و نور را روی سطح آن می‌اندازد.'
-                  : 'Vector hangs above the table and lights the surface below.'}
-              </p>
-
-              {/* Engineering Micro Footnote */}
-              <div className="pt-6 border-t border-black/10 grid grid-cols-3 gap-4 text-xs font-mono text-black/60">
-                <div>
-                  <span className="block text-black font-medium text-sm">{isFa ? 'رنگ طبیعی' : 'Natural colour'}</span>
-                  <span>{isFa ? 'وضوح رنگ' : 'Color Fidelity'}</span>
-                </div>
-                <div>
-                  <span className="block text-black font-medium text-sm">{isFa ? 'نور ملایم' : 'Soft light'}</span>
-                  <span>{isFa ? 'بدون خیرگی' : 'Zero Glare'}</span>
-                </div>
-                <div>
-                  <span className="block text-black font-medium text-sm">5 Years</span>
-                  <span>{isFa ? 'گارانتی رسمی' : 'Guarantee'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SPREAD 4: CRAFTSMANSHIP & MATERIALITY (Foscarini "Maestrie" Formula)
-          - Reversed rhythm: 2/3 Image on Left, 1/3 Text on Right
-          - Macro tactile materiality (Natural stone, machined brass, optical acrylic)
-         ===================================================================== */}
-      <section className="spread">
-        <div className="spread-inner">
-          <span className="spread-label">{isFa ? 'صنعتگری و اصالت متریال | MAESTRIE' : 'CRAFTSMANSHIP & MATERIALITY | MAESTRIE'}</span>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* 2/3 Image Column (8 cols) */}
-            <div className="lg:col-span-8 order-2 lg:order-1">
-              <div className="aspect-[16/10] w-full overflow-hidden bg-black/5 relative group border border-[#EBEAE6]">
-                <img loading="lazy" decoding="async"
-                  src="/images/ai-docs/baldr-artistic-atelier.webp"
-                  alt="Baldr Materiality & Craftsmanship"
-                  className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-                <span className="absolute bottom-3 start-3 text-xs text-white/80 font-mono">
-                  {isFa ? 'آتلیه متریال و پرتوهای نور کیاروسکورو' : 'Atelier of Chiaroscuro & Tactile Materials'}
-                </span>
-              </div>
-            </div>
-
-            {/* 1/3 Text Column (4 cols) */}
-            <div className="lg:col-span-4 order-1 lg:order-2 flex flex-col justify-between">
-              <div>
-                
-
-                <Link
-                  href={aboutHref}
-                  className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-4 cursor-pointer"
-                >
-                  <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
-                    {isFa
-                      ? 'از سنگ و فلز تا چراغ'
-                      : 'From stone and metal to light'}
-                  </h2>
-                  <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-
-                <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light mb-6">
-                  {isFa
-                    ? 'سنگ را برای پایه می‌تراشیم و فلز را برای بدنه شکل می‌دهیم.'
-                    : 'Stone is carved for the base and metal is shaped for the body.'}
-                </p>
-
-                <div className="pt-4 border-t border-[#E5E4E0] text-xs text-[#888888] font-light">
-                  {isFa ? 'جزئیات ساخت در کارگاه بالدر' : 'Made in the Baldr workshop'}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SPREAD 5: 4-CATEGORY ULTRA-MINIMAL GRID (Photo + Title Only)
-          - Absolute Minimalism: Exactly 1 photo and 1 title per box, no noise
-          - 4 categories in one single row on desktop (lg:grid-cols-4)
-          - Subdued pale <> buttons positioned on the left and right of the row
-          - Dual-image hover: high-res architectural context + studio cutout reveal
-          - Direct link to /products?category=...
-         ===================================================================== */}
-      <section className="spread">
-        <div className="spread-inner">
-          <span className="spread-label">{isFa ? 'مجموعه‌ها' : 'Collections'}</span>
-          <h2 className="mb-5 text-2xl sm:text-4xl">{isFa ? 'چراغ‌ها بر اساس نوع' : 'Lighting by type'}</h2>
-          <nav aria-label={isFa ? 'دسته‌بندی محصولات' : 'Product categories'} className="typology-index">
-            {data.categories.map(category => (
-              <Link key={category.slug} href={`${productsBase}?category=${category.slug}`} className="group">
-                <img loading="lazy" decoding="async" src={categoryCovers[category.slug] ?? category.image_url} alt="" />
-                <span>{isFa ? category.name_fa : category.name_en}<ActionArrow size={16} /></span>
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SPREAD 6: THE 151-PAGE ARCHITECTURAL CATALOGUE (Foscarini Collezioni)
-          - Physical monograph photo spread (baldr-catalogue-spread.webp)
-          - Single clean download link with red ↗
-         ===================================================================== */}
-      <section className="spread">
-        <div className="spread-inner">
-          <span className="spread-label">{isFa ? 'مرجع فنی معماران | ARCHITECTURAL MONOGRAPH' : 'TECHNICAL MONOGRAPH | DOWNLOAD'}</span>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <span lang="en" className="spread-label">CATALOGUE</span>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Catalog Open Spread Photo (7 cols) */}
-            <div className="lg:col-span-7">
+            <div className="md:col-span-7">
               <a
                 href="/downloads/Baldr-2026-Catalogue.pdf"
                 download
                 className="group block relative overflow-hidden bg-black/5 cursor-pointer border border-[#EBEAE6]"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-white">
+                <div className="spread-image aspect-[16/10] w-full overflow-hidden bg-white">
                   <img loading="lazy" decoding="async"
                     src="/images/baldr-catalogue-spread.webp"
                     alt="Baldr 2026 Official Catalogue"
@@ -868,7 +717,7 @@ export default function BaldrFoscariniEditorialHomePage() {
             </div>
 
             {/* Typographic Monograph Block (5 cols) */}
-            <div className="lg:col-span-5">
+            <div className="md:col-span-5">
               
 
               <a
@@ -903,6 +752,48 @@ export default function BaldrFoscariniEditorialHomePage() {
           </div>
         </div>
       </section>
+
+      <section className="spread home-scene">
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/images/baldr-prod-pendant-arch.webp" />
+          <img loading="lazy" decoding="async" src="/images/baldr-wide-pendant.webp" alt="" />
+        </picture>
+        <div className="scene-copy">
+          <span lang="en" className="spread-label">PRODUCT</span>
+          <h2><Link href={`${productsBase}/vector-linear-suspension`}>{isFa ? 'چراغ آویز وکتور' : 'Vector pendant'} <ActionArrow /></Link></h2>
+          <p>{isFa ? 'خطی باریک از نور، بالای میز.' : 'A slender line of light above the table.'}</p>
+        </div>
+      </section>
+
+      <section className="spread home-scene">
+        <img loading="lazy" decoding="async" src="/images/ai-docs/baldr-artistic-atelier.webp" alt="" />
+        <div className="scene-copy">
+          <span lang="en" className="spread-label">CRAFT</span>
+          <h2><Link href={aboutHref}>{isFa ? 'از سنگ و فلز تا چراغ' : 'From stone and metal to light'} <ActionArrow /></Link></h2>
+        </div>
+      </section>
+
+      {preview && <section className="spread type-spread">
+        <div className="type-gallery">
+          <nav className="typology-index" aria-label={isFa ? 'نوع چراغ' : 'Lighting by type'}>
+            <h2 className="spread-label" lang="en">LIGHTING BY TYPE</h2>
+            {data.categories.map(category => (
+              <Link key={category.slug} href={`${productsBase}?category=${category.slug}`}
+                data-active={preview.slug === category.slug}
+                onMouseEnter={() => setPreviewSlug(category.slug)} onFocus={() => setPreviewSlug(category.slug)}>
+                <span className="type-marker" aria-hidden="true">{'\\'}</span>
+                {shortNames[category.slug] ?? (isFa ? category.name_fa : category.name_en)}
+              </Link>
+            ))}
+          </nav>
+          <Link className="type-preview" href={`${productsBase}?category=${preview.slug}`} aria-label={shortNames[preview.slug] ?? preview.name_en}>
+            {data.categories.map(category => (
+              <img key={category.slug} src={categoryCovers[category.slug] ?? category.image_url}
+                data-active={category.slug === preview.slug} alt="" loading="lazy" decoding="async" />
+            ))}
+          </Link>
+        </div>
+      </section>}
 
       {/* =====================================================================
           QUIET MINIMALIST FOOTER
