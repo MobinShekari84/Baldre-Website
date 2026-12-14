@@ -1,19 +1,28 @@
 .editorial-home > header[data-hidden="true"]:not(:focus-within) { transform: translateY(-101%); }
 .editorial-home > header { transition-property: transform, background-color, color; }
-.editorial-hero { height: 100vh; height: 100svh; min-height: 23rem; }
+.editorial-home > section {
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+.editorial-hero { display: grid; }
+.hero-copy p { text-align: right; }
 .spread { display: grid; grid-template-columns: minmax(0,1fr); padding-block: clamp(1rem, 2vw, 2rem); background: white; }
 .spread-inner { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
 .spread-label { display: block; color: #5a5958; font-size: .8rem; margin-bottom: .85rem; }
 .spread-inner > .grid { gap: clamp(1rem, 3vw, 3rem); }
-#projects-spread .spread-inner > .grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
-#projects-spread .spread-inner > .grid > div { grid-column: auto; }
-#projects-spread a > div:has(> img) { aspect-ratio: 4/3; }
-#projects-spread a:has(img) { background: white; }
+.photo-spread-grid, .projects-grid { gap: clamp(.75rem, 2vw, 2rem); }
+.projects-grid { display: grid; }
+.spread-image { display: block; position: relative; overflow: hidden; }
+.photo-spread .spread-inner { display: grid; grid-template-rows: auto 1fr; }
+.photo-spread .spread-image { aspect-ratio: auto; min-block-size: 7rem; }
+.photo-spread .spread-image img { position: absolute; inset: 0; }
+.project-lead { grid-area: lead; }
+.project-secondary { grid-area: secondary; }
+.project-story { grid-area: story; max-inline-size: 40rem; }
 .type-spread { padding-block: 0; }
 .type-gallery {
   display: grid;
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-  min-height: min(80svh, 54rem);
 }
 .typology-index { display: grid; align-content: center; justify-items: start; padding: clamp(1rem, 5vw, 6rem); }
 .typology-index a { display: flex; align-items: baseline; font-size: clamp(1.15rem, 3vw, 3rem); line-height: 1.55; color: #686868; }
@@ -27,35 +36,88 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
   .type-preview img { transition: opacity 420ms ease-in-out; }
   .type-marker { transition: width 180ms ease-out, opacity 180ms ease-out; }
 }
-@media (max-width: 640px) {
-  .type-gallery { min-height: min(56svh, 30rem); grid-template-columns: 1fr 1fr; }
-  .typology-index { padding: 1rem; }
-}
-.home-scene { isolation: isolate; position: relative; align-content: end; min-height: 85svh; color: white; padding-block: 0; }
+.home-scene { isolation: isolate; position: relative; align-content: end; color: white; padding-block: 0; }
 .home-scene img, .home-scene::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
 .home-scene::after { content: ''; background: linear-gradient(transparent 40%, #000c); z-index: -1; }
 .scene-copy { padding: clamp(1.5rem, 5vw, 5rem); }
 .scene-copy .spread-label { color: white; }
 .scene-copy h2 a { display: inline-flex; gap: .65rem; align-items: center; font-size: clamp(1.6rem,3vw,3rem); }
 .scene-copy p { margin-top: .5rem; text-align: start; }
-@media (min-width: 768px) {
-  .editorial-home > .spread {
-    min-block-size: 100vh;
-    min-block-size: 100svh;
+@media (min-width: 768px), (min-width: 560px) and (orientation: landscape) {
+  .photo-spread { padding-block: clamp(1rem, 4.5svh, 3.75rem); }
+
+  .photo-spread .spread-inner {
+    max-width: none;
+    padding-inline: clamp(1.5rem, 6vw, 9rem);
   }
 
-  .editorial-home > .spread:has(> .spread-inner) {
-    align-content: center;
-    padding-block: clamp(1rem, 3svh, 2rem);
+  .projects-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: "lead secondary" "lead story";
+  }
+}
+
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
+  .photo-spread { padding-block: clamp(1.25rem, 4svh, 2rem); }
+  .photo-spread .spread-inner { padding-inline: clamp(1.5rem, 7vw, 2.75rem); }
+
+  .photo-spread-grid { grid-template-rows: auto minmax(7rem, 1fr); }
+  .photo-spread-grid:has(> .spread-image:first-child) { grid-template-rows: minmax(7rem, 1fr) auto; }
+
+  .projects-grid {
+    grid-template-rows: minmax(7rem, 1.25fr) minmax(7rem, 1fr) auto;
+    grid-template-areas: "lead" "secondary" "story";
+  }
+}
+
+@media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .type-gallery { grid-template-columns: minmax(0, 1fr); }
+  .type-preview, .typology-index .type-marker { display: none; }
+
+  .typology-index {
+    justify-items: center;
+    gap: clamp(.25rem, 1.4svh, .875rem);
+    padding: 1rem 1.25rem;
+    text-align: center;
   }
 
-  .spread-image { max-block-size: 75svh; }
-  #projects-spread .spread-image { max-block-size: 55svh; }
+  .typology-index a {
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    color: #141416;
+    font-size: clamp(1.5rem, 6vw, 2.25rem);
+    line-height: 1.2;
+  }
 }
-@media (max-width: 640px) {
-  #projects-spread .spread-inner > .grid > div { display: contents; }
-  #projects-spread .spread-inner > .grid > div > div { grid-column: 1 / -1; }
+
+@media (min-width: 560px) and (max-width: 767px) and (orientation: landscape) {
+  .photo-spread-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .photo-spread-grid:has(> .spread-image:first-child) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
 }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .photo-spread { padding-block: .75rem; }
+  .photo-spread-grid p { margin-bottom: .75rem; }
+  .typology-index { padding-block: .75rem; }
+}
+
+@media (min-width: 768px) and (orientation: portrait) {
+  .photo-spread-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  .photo-spread-grid > * { grid-column: 1; }
+  .photo-spread-grid > .spread-image { grid-row: 1; }
+
+  .projects-grid {
+    grid-template-rows: minmax(0, 2fr) minmax(min-content, 1fr);
+    grid-template-areas: "lead lead" "secondary story";
+  }
+
+  .project-story { align-self: center; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .editorial-enter { animation: editorial-rise .55s cubic-bezier(.2,.7,.3,1) both; }
   @keyframes editorial-rise { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }

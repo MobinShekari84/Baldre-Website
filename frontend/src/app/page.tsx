@@ -542,8 +542,8 @@ export default function BaldrFoscariniEditorialHomePage() {
         {playFilm && <video src="/videos/baldr-screen-loop.mp4" autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40 pointer-events-none" />
 
-        <div className="relative z-10 h-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pb-16 sm:pb-20 flex flex-col justify-end">
-          <div className="max-w-2xl">
+        <div className="relative z-10 h-full w-full px-6 sm:px-10 lg:px-14 pb-16 sm:pb-20 flex flex-col justify-end">
+          <div className="hero-copy ml-auto max-w-xl text-right">
             {/* Layer 1: Kicker */}
             <span className="block text-xs uppercase tracking-widest text-white/70 font-mono mb-3">
               BALDR LIGHTING STUDIO
@@ -563,7 +563,7 @@ export default function BaldrFoscariniEditorialHomePage() {
             </Link>
 
             {/* Layer 4: Narrative Body */}
-            <p className="text-[15px] sm:text-base text-white/80 leading-relaxed font-light max-w-xl text-justify">
+            <p className="text-[15px] sm:text-base text-white/80 leading-relaxed font-light">
               {isFa
                 ? 'چراغ‌هایی برای روشن کردن خانه، از میز غذاخوری تا گوشهٔ مطالعه.'
                 : 'Lighting for everyday spaces, from the dining table to a reading corner.'}
@@ -581,12 +581,12 @@ export default function BaldrFoscariniEditorialHomePage() {
           - 1/3 Text Column on one side, 2/3 Architectural Image on the other
           - Exact 4-layer typographic hierarchy (12px kicker, red ↗, 24px title, 15px body)
          ===================================================================== */}
-      <section id="manifesto" className="spread">
+      <section id="manifesto" className="spread photo-spread">
         <div className="spread-inner">
           <span lang="en" className="spread-label">STUDIO</span>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="photo-spread-grid grid grid-cols-1 md:grid-cols-12">
             {/* 1/3 Text Column (4 cols) */}
-            <div className="md:col-span-4 flex flex-col justify-between">
+            <div className="md:col-span-4 self-center">
               <div>
                 {/* Layer 1: Kicker */}
                 
@@ -598,8 +598,8 @@ export default function BaldrFoscariniEditorialHomePage() {
                 >
                   <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                     {isFa
-                      ? 'چراغ چیست؟ — گفتگوی سکوت، متریال اصیل و روح فضا'
-                      : "What's in a Lamp? — Dialogue of stillness, authentic materials, and space"}
+                      ? 'چراغ چیست؟'
+                      : "What's in a lamp?"}
                   </h2>
                   <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
@@ -618,108 +618,89 @@ export default function BaldrFoscariniEditorialHomePage() {
               </div>
             </div>
 
-            {/* 2/3 Image Column (8 cols) */}
-            <div className="md:col-span-8">
-              <Link href={aboutHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
-                <div className="spread-image aspect-[16/10] w-full overflow-hidden">
-                  <img loading="lazy" decoding="async"
-                    src="/images/baldr-inspiration-magnet-system.webp"
-                    alt="Baldr Lighting Philosophy"
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
-                  />
-                </div>
-              </Link>
-            </div>
+            <Link href={aboutHref} className="spread-image aspect-[16/10] md:col-span-8 group">
+              <img loading="lazy" decoding="async"
+                src="/images/baldr-inspiration-magnet-system.webp"
+                alt="Baldr Lighting Philosophy"
+                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
+              />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* =====================================================================
-          SPREAD 2: ICONIC ARCHITECTURAL PROJECT (Foscarini Section 2 Formula)
-          - Asymmetric layout: Tall portrait photo + wide landscape photo + story
-          - Real lived-in spaces (Tehran Penthouse & Art Gallery)
-         ===================================================================== */}
-      <section id="projects-spread" className="spread">
+      <section id="projects-spread" className="spread photo-spread">
         <div className="spread-inner">
           <span lang="en" className="spread-label">PROJECTS</span>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Left Side: Tall Vertical Photo (5 cols) */}
-            <div className="md:col-span-5">
-              <Link href={projectsHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
-                <div className="spread-image aspect-[3/4] w-full overflow-hidden">
-                  <img loading="lazy" decoding="async"
-                    src="/images/project-tehran-penthouse.webp"
-                    alt="Tehran Contemporary Residence"
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
-                  />
-                </div>
-              </Link>
-            </div>
+          <div className="projects-grid">
+            <Link href={projectsHref} className="project-lead spread-image group">
+              <img loading="lazy" decoding="async"
+                src="/images/project-tehran-penthouse.webp"
+                alt="Tehran Contemporary Residence"
+                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
+              />
+            </Link>
 
-            {/* Right Side: Landscape Photo + Typographic Story Block (7 cols) */}
-            <div className="md:col-span-7 flex flex-col justify-between gap-8">
-              <Link href={projectsHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
-                <div className="spread-image aspect-[16/9] w-full overflow-hidden">
-                  <img loading="lazy" decoding="async"
-                    src="/images/project-art-gallery.webp"
-                    alt="Contemporary Art Gallery"
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
-                  />
-                </div>
-              </Link>
+            <Link href={projectsHref} className="project-secondary spread-image group">
+              <img loading="lazy" decoding="async"
+                src="/images/project-art-gallery.webp"
+                alt="Contemporary Art Gallery"
+                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
+              />
+            </Link>
 
-              {/* 4-Layer Story Block */}
-              <div>
-                
-
-                <Link
-                  href={projectsHref}
-                  className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-3 cursor-pointer"
-                >
-                  <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
-                    {isFa
-                      ? 'زیست‌بوم نور در فضا — تعامل خطوط نوری با مقیاس‌های بزرگ معماری'
-                      : 'Living With Light — Interplay of linear clarity and architectural volumes'}
-                  </h2>
-                  <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-
-                <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light">
+            <div className="project-story">
+              <Link
+                href={projectsHref}
+                className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-3"
+              >
+                <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                   {isFa
-                    ? 'ببینید چراغ‌های بالدر در خانه‌ها و گالری‌ها چطور به کار رفته‌اند.'
-                    : 'See how Baldr lights are used in homes and galleries.'}
-                </p>
-              </div>
+                    ? 'زیست‌بوم نور در فضا — تعامل خطوط نوری با مقیاس‌های بزرگ معماری'
+                    : 'Living With Light — Interplay of linear clarity and architectural volumes'}
+                </h2>
+                <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+
+              <p className="text-[15px] text-[#444444] leading-relaxed text-start font-light">
+                {isFa
+                  ? 'ببینید چراغ‌های بالدر در خانه‌ها و گالری‌ها چطور به کار رفته‌اند.'
+                  : 'See how Baldr lights are used in homes and galleries.'}
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="spread">
+      <section className="spread home-scene">
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/images/baldr-prod-pendant-arch.webp" />
+          <img loading="lazy" decoding="async" src="/images/baldr-wide-pendant.webp" alt="" />
+        </picture>
+        <div className="scene-copy">
+          <span lang="en" className="spread-label">PRODUCT</span>
+          <h2><Link href={`${productsBase}/vector-linear-suspension`}>{isFa ? 'چراغ آویز وکتور' : 'Vector pendant'} <ActionArrow /></Link></h2>
+          <p>{isFa ? 'خطی باریک از نور، بالای میز.' : 'A slender line of light above the table.'}</p>
+        </div>
+      </section>
+
+      <section className="spread photo-spread">
         <div className="spread-inner">
           <span lang="en" className="spread-label">CATALOGUE</span>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Catalog Open Spread Photo (7 cols) */}
-            <div className="md:col-span-7">
-              <a
-                href="/downloads/Baldr-2026-Catalogue.pdf"
-                download
-                className="group block relative overflow-hidden bg-black/5 cursor-pointer border border-[#EBEAE6]"
-              >
-                <div className="spread-image aspect-[16/10] w-full overflow-hidden bg-white">
-                  <img loading="lazy" decoding="async"
-                    src="/images/baldr-catalogue-spread.webp"
-                    alt="Baldr 2026 Official Catalogue"
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
-                  />
-                </div>
-              </a>
-            </div>
+          <div className="photo-spread-grid grid grid-cols-1 md:grid-cols-12">
+            <a
+              href="/downloads/Baldr-2026-Catalogue.pdf"
+              download
+              className="spread-image aspect-[16/10] md:col-span-8 group border border-[#EBEAE6]"
+            >
+              <img loading="lazy" decoding="async"
+                src="/images/baldr-catalogue-spread.webp"
+                alt="Baldr 2026 Official Catalogue"
+                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
+              />
+            </a>
 
-            {/* Typographic Monograph Block (5 cols) */}
-            <div className="md:col-span-5">
-              
-
+            <div className="md:col-span-4 self-center">
               <a
                 href="/downloads/Baldr-2026-Catalogue.pdf"
                 download
@@ -750,18 +731,6 @@ export default function BaldrFoscariniEditorialHomePage() {
               </a>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="spread home-scene">
-        <picture>
-          <source media="(max-width: 640px)" srcSet="/images/baldr-prod-pendant-arch.webp" />
-          <img loading="lazy" decoding="async" src="/images/baldr-wide-pendant.webp" alt="" />
-        </picture>
-        <div className="scene-copy">
-          <span lang="en" className="spread-label">PRODUCT</span>
-          <h2><Link href={`${productsBase}/vector-linear-suspension`}>{isFa ? 'چراغ آویز وکتور' : 'Vector pendant'} <ActionArrow /></Link></h2>
-          <p>{isFa ? 'خطی باریک از نور، بالای میز.' : 'A slender line of light above the table.'}</p>
         </div>
       </section>
 
