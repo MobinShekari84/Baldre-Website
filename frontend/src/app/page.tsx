@@ -632,8 +632,8 @@ export default function BaldrFoscariniEditorialHomePage() {
       <section id="projects-spread" className="spread photo-spread">
         <div className="spread-inner">
           <span lang="en" className="spread-label">PROJECTS</span>
-          <div className="projects-grid">
-            <Link href={projectsHref} className="project-lead spread-image group">
+          <div className="photo-spread-grid grid grid-cols-1 md:grid-cols-12">
+            <Link href={projectsHref} className="spread-image group md:col-span-8">
               <img loading="lazy" decoding="async"
                 src="/images/project-tehran-penthouse.webp"
                 alt="Tehran Contemporary Residence"
@@ -641,15 +641,7 @@ export default function BaldrFoscariniEditorialHomePage() {
               />
             </Link>
 
-            <Link href={projectsHref} className="project-secondary spread-image group">
-              <img loading="lazy" decoding="async"
-                src="/images/project-art-gallery.webp"
-                alt="Contemporary Art Gallery"
-                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
-              />
-            </Link>
-
-            <div className="project-story">
+            <div className="md:col-span-4 self-center">
               <Link
                 href={projectsHref}
                 className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-3"
@@ -664,8 +656,8 @@ export default function BaldrFoscariniEditorialHomePage() {
 
               <p className="text-[15px] text-[#444444] leading-relaxed text-start font-light">
                 {isFa
-                  ? 'ببینید چراغ‌های بالدر در خانه‌ها و گالری‌ها چطور به کار رفته‌اند.'
-                  : 'See how Baldr lights are used in homes and galleries.'}
+                  ? 'در پنت‌هاوس تهران، چراغ آویز فضای نشیمن را روشن می‌کند و نور ملایم کنار دیوار، بافت آن را نشان می‌دهد. در بخش پروژه‌ها ببینید نور چطور حال‌وهوای خانه‌ها و فضاهای دیگر را تغییر می‌دهد.'
+                  : 'In this Tehran penthouse, a pendant lights the seating area while a soft wash brings out the texture of the wall. Explore our projects to see how light changes the feel of homes and other spaces.'}
               </p>
             </div>
           </div>
