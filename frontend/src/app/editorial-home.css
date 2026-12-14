@@ -1,0 +1,32 @@
+.editorial-home > header[data-hidden="true"]:not(:focus-within) { transform: translateY(-101%); }
+.editorial-home > header { transition-property: transform, background-color, color; }
+.editorial-hero { height: 100vh; height: 100svh; min-height: 23rem; }
+ .spread { display: grid; grid-template-columns: minmax(0,1fr); padding-block: clamp(.65rem, 1.5vw, 1.35rem); background: white; }
+.spread-inner { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+.spread-label { display: block; color: #5a5958; font-size: .8rem; margin-bottom: .85rem; }
+.spread-inner > .grid { gap: clamp(1rem, 3vw, 3rem); }
+#projects-spread .spread-inner > .grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+#projects-spread .spread-inner > .grid > div { grid-column: auto; }
+#projects-spread a > div:has(> img) { aspect-ratio: 4/3; }
+#projects-spread a:has(img) { background: white; }
+.typology-index { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 1.25rem; }
+.typology-index img { width: 100%; height: clamp(4rem,22svh,14rem); object-fit: contain; }
+.typology-index span { display: flex; justify-content: space-between; align-items: center; gap: .35rem; border-top: 1px solid #dad8d5; padding-block: .6rem; font-size: .9rem; }
+.typology-index svg { flex: none; color: #ba1533; }
+.typology-index a:hover span, .typology-index a:focus-visible span { border-color: currentColor; }
+@media (max-width: 760px) {
+  .typology-index { grid-auto-columns: 48%; overflow-x: auto; scroll-snap-type: inline proximity; padding-bottom: .8rem; }
+  .typology-index a { scroll-snap-align: start; }
+  .typology-index img { height: clamp(8rem,28svh,16rem); }
+}
+@media (max-width: 640px) {
+  #projects-spread .spread-inner > .grid > div { display: contents; }
+  #projects-spread .spread-inner > .grid > div > div { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-enter { animation: editorial-rise .55s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes editorial-rise { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-home > header { transition-duration: 0s; }
+}

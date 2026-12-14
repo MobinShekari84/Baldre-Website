@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import './editorial-home.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUpLeft,
@@ -11,8 +12,6 @@ import {
   CheckCircle2,
   X,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Menu,
 } from 'lucide-react';
 import {
@@ -38,6 +37,14 @@ interface TypologyItem {
   sku: string;
   count: number;
 }
+
+const categoryCovers: Record<string, string> = {
+  pendant: '/images/baldr-prod-pendant-studio.webp',
+  magnetic: '/images/baldr-prod-systems-studio.webp',
+  sculptural: '/images/baldr-prod-table-studio.webp',
+  'wall-floor': '/images/baldr-prod-floor-studio.webp',
+  outdoor: '/images/baldr-prod-outdoor-studio.webp',
+};
 
 const BALDR_TYPOLOGIES: TypologyItem[] = [
   {
@@ -160,14 +167,9 @@ export default function BaldrFoscariniEditorialHomePage() {
   const [isVisualMegaMenuOpen, setIsVisualMegaMenuOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
-  // Category grid pagination state (4 categories per row on desktop, 2 sets of 4)
-  const [categoryPage, setCategoryPage] = useState<number>(0);
-
-  // Visible 4 categories based on active page
-  const visibleCategories = useMemo(() => {
-    const start = categoryPage * 4;
-    return BALDR_TYPOLOGIES.slice(start, start + 4);
-  }, [categoryPage]);
+  const home = useRef<HTMLDivElement>(null);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [playFilm, setPlayFilm] = useState(false);
 
   // Product modal state
   const [activeProductModal, setActiveProductModal] = useState<BaldrProduct | null>(null);
@@ -186,12 +188,30 @@ export default function BaldrFoscariniEditorialHomePage() {
   }, [lang, dir]);
 
   useEffect(() => {
+    let lastY = window.scrollY;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+      const y = Math.max(0, window.scrollY);
+      setIsScrolled(y > 30);
+      if (Math.abs(y - lastY) < 6 && y > 30) return;
+      setHeaderHidden(y > 80 && y > lastY);
+      lastY = y;
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!home.current || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('editorial-enter');
+        observer.unobserve(entry.target);
+      }
+    });
+    home.current.querySelectorAll('.spread h2, .spread p, .spread-label').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -228,7 +248,7 @@ export default function BaldrFoscariniEditorialHomePage() {
   };
 
   return (
-    <div dir={dir} className="min-h-screen bg-[#FBFBFA] text-[#141416] font-farsi selection:bg-[#141416] selection:text-[#FFFFFF]">
+    <div ref={home} dir={dir} className="editorial-home min-h-screen bg-white text-[#141416] font-farsi selection:bg-[#141416] selection:text-[#FFFFFF]">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -252,9 +272,10 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Minimal Fa/En toggle + subtle PDF link (NO loud button pills)
          ===================================================================== */}
       <header
+        data-hidden={headerHidden && !isMobileMenuOpen && !isVisualMegaMenuOpen}
         className={`fixed top-0 inset-x-0 z-40 w-full transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#FBFBFA]/90 dark:bg-[#0D0D0E]/90 backdrop-blur-md border-b border-[#EBEAE6] dark:border-white/10 text-[#141416] dark:text-white shadow-xs'
+            ? 'bg-white border-b border-black/10 text-[#141416]'
             : 'bg-transparent text-white border-b border-white/15'
         }`}
       >
@@ -510,15 +531,9 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Full viewport architectural scene with 1080p ambient video loop
           - Pure typographic quiet manifesto in the corner + single red arrow link
          ===================================================================== */}
-      <section className="relative w-full h-screen min-h-[640px] overflow-hidden bg-[#0A0A0B]">
-        <video
-          src="/videos/baldr-screen-loop.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover absolute inset-0 opacity-90"
-        />
+      <section className="editorial-hero relative w-full overflow-hidden bg-black">
+        <img src="/images/hero-architectural-lighting.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+        {playFilm && <video src="/videos/baldr-screen-loop.mp4" autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40 pointer-events-none" />
 
         <div className="relative z-10 h-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pb-16 sm:pb-20 flex flex-col justify-end">
@@ -535,8 +550,8 @@ export default function BaldrFoscariniEditorialHomePage() {
             >
               <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-medium leading-[1.2] tracking-tight group-hover:text-white/90 transition-colors">
                 {isFa
-                  ? 'جایی که نور زندگی می‌کند — روشنایی به مثابه تندیس معماری'
-                  : 'With people in mind, we sculpt light that transforms architectural space.'}
+                  ? 'جایی که نور زندگی می‌کند'
+                  : 'Where light lives.'}
               </h1>
               <ActionArrow className="w-6 sm:w-8 h-6 sm:h-8 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
@@ -544,11 +559,15 @@ export default function BaldrFoscariniEditorialHomePage() {
             {/* Layer 4: Narrative Body */}
             <p className="text-[15px] sm:text-base text-white/80 leading-relaxed font-light max-w-xl text-justify">
               {isFa
-                ? 'طراحی و مهندسی چراغ‌های معمارانه با خلوص فرم، سنگ‌های طبیعی و اپتیک بدون خیرگی (UGR <16) برای فضاهای شاخص معاصر.'
-                : 'Purity of form, natural stones, and glare-free optical precision engineered for visionary contemporary spaces.'}
+                ? 'چراغ‌هایی برای روشن کردن خانه، از میز غذاخوری تا گوشهٔ مطالعه.'
+                : 'Lighting for everyday spaces, from the dining table to a reading corner.'}
             </p>
           </div>
         </div>
+        <button type="button" aria-pressed={playFilm} onClick={() => setPlayFilm(!playFilm)}
+          className="absolute z-10 bottom-5 end-6 border-b border-white/60 text-white text-sm">
+          {playFilm ? (isFa ? 'توقف فیلم' : 'Stop film') : (isFa ? 'پخش فیلم' : 'Play film')}
+        </button>
       </section>
 
       {/* =====================================================================
@@ -556,16 +575,15 @@ export default function BaldrFoscariniEditorialHomePage() {
           - 1/3 Text Column on one side, 2/3 Architectural Image on the other
           - Exact 4-layer typographic hierarchy (12px kicker, red ↗, 24px title, 15px body)
          ===================================================================== */}
-      <section id="manifesto" className="scroll-mt-24 py-24 sm:py-32 bg-[#FBFBFA] border-b border-[#EBEAE6]">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+      <section id="manifesto" className="spread">
+        <div className="spread-inner">
+          <span className="spread-label">{isFa ? 'فلسفه نور و فرم | PHILOSOPHY' : 'COMMUNICATION | PHILOSOPHY'}</span>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* 1/3 Text Column (4 cols) */}
             <div className="lg:col-span-4 flex flex-col justify-between">
               <div>
                 {/* Layer 1: Kicker */}
-                <span className="block text-xs uppercase tracking-widest text-[#777777] font-mono mb-4">
-                  {isFa ? 'فلسفه نور و فرم | PHILOSOPHY' : 'COMMUNICATION | PHILOSOPHY'}
-                </span>
+                
 
                 {/* Layer 2 & 3: Red Arrow + Headline */}
                 <Link
@@ -589,7 +607,7 @@ export default function BaldrFoscariniEditorialHomePage() {
 
                 {/* Poetic Footnote */}
                 <div className="pt-4 border-t border-[#E5E4E0] text-xs text-[#888888] font-light">
-                  {isFa ? 'طیف گرمای نور: ۲۷۰۰K طلایی | ۳۰۰۰K گرم معمارانه | CRI >95' : 'Spectral Warmth: 2700K Gold | 3000K Gallery Soft | CRI >95'}
+                  {isFa ? 'نور گرم برای عصرهای خانه' : 'Warm light for evenings at home'}
                 </div>
               </div>
             </div>
@@ -598,7 +616,7 @@ export default function BaldrFoscariniEditorialHomePage() {
             <div className="lg:col-span-8">
               <Link href={aboutHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
                 <div className="aspect-[16/10] w-full overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/images/baldr-inspiration-magnet-system.webp"
                     alt="Baldr Lighting Philosophy"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
@@ -619,14 +637,15 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Asymmetric layout: Tall portrait photo + wide landscape photo + story
           - Real lived-in spaces (Tehran Penthouse & Art Gallery)
          ===================================================================== */}
-      <section id="projects-spread" className="scroll-mt-24 py-24 sm:py-32 bg-[#FFFFFF] border-b border-[#EBEAE6]">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+      <section id="projects-spread" className="spread">
+        <div className="spread-inner">
+          <span className="spread-label">{isFa ? 'پروژه‌های شاخص معماری | PROJECTS' : 'ARCHITECTURE & CASE STUDIES | PROJECTS'}</span>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Side: Tall Vertical Photo (5 cols) */}
             <div className="lg:col-span-5">
               <Link href={projectsHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
                 <div className="aspect-[3/4] w-full overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/images/project-tehran-penthouse.webp"
                     alt="Tehran Contemporary Residence"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
@@ -642,7 +661,7 @@ export default function BaldrFoscariniEditorialHomePage() {
             <div className="lg:col-span-7 flex flex-col justify-between gap-8">
               <Link href={projectsHref} className="group block relative overflow-hidden bg-black/5 cursor-pointer">
                 <div className="aspect-[16/9] w-full overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/images/project-art-gallery.webp"
                     alt="Contemporary Art Gallery"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
@@ -652,9 +671,7 @@ export default function BaldrFoscariniEditorialHomePage() {
 
               {/* 4-Layer Story Block */}
               <div>
-                <span className="block text-xs uppercase tracking-widest text-[#777777] font-mono mb-3">
-                  {isFa ? 'پروژه‌های شاخص معماری | PROJECTS' : 'ARCHITECTURE & CASE STUDIES | PROJECTS'}
-                </span>
+                
 
                 <Link
                   href={projectsHref}
@@ -670,8 +687,8 @@ export default function BaldrFoscariniEditorialHomePage() {
 
                 <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light">
                   {isFa
-                    ? 'پروژه‌هایی که در آن‌ها نورهای بدون خیرگی (UGR <16) محوریت فضا را تعریف کرده و چراغ‌های معلق وکتور، مرز میان سکوت درون و روشنایی بیرون را بازتعریف می‌کنند.'
-                    : 'Spaces where glare-free precision (UGR <16) anchors spatial rhythm, framing the quiet dialogue between interior life and illuminated architecture.'}
+                    ? 'ببینید چراغ‌های بالدر در خانه‌ها و گالری‌ها چطور به کار رفته‌اند.'
+                    : 'See how Baldr lights are used in homes and galleries.'}
                 </p>
               </div>
             </div>
@@ -685,14 +702,15 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Suspended linear fixture in authentic interior
           - Floating 24px headline + subtle micro-spec footnote
          ===================================================================== */}
-      <section className="relative w-full py-28 sm:py-36 bg-[#121214] text-white overflow-hidden border-b border-white/10">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+      <section className="spread">
+        <div className="spread-inner">
+          <span className="spread-label">{isFa ? 'محصول شاخص | PRODUCT' : 'PRODUCT | ARCHITECTURAL SUSPENSION'}</span>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Big Architectural Image (7 cols) */}
             <div className="lg:col-span-7">
-              <Link href={`${productsBase}?category=pendant`} className="group block relative overflow-hidden border border-white/10 cursor-pointer">
+              <Link href={`${productsBase}/vector-linear-suspension`} className="group block relative overflow-hidden border border-black/10 cursor-pointer">
                 <div className="aspect-[16/10] w-full overflow-hidden bg-black">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/images/baldr-wide-pendant.webp"
                     alt="Vector Linear Suspension"
                     className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
@@ -704,13 +722,11 @@ export default function BaldrFoscariniEditorialHomePage() {
 
             {/* Floating Editorial Narrative (5 cols) */}
             <div className="lg:col-span-5">
-              <span className="block text-xs uppercase tracking-widest text-[#888888] font-mono mb-4">
-                {isFa ? 'محصول شاخص | PRODUCT' : 'PRODUCT | ARCHITECTURAL SUSPENSION'}
-              </span>
+              
 
               <Link
-                href={`${productsBase}?category=pendant`}
-                className="group inline-flex items-start gap-3 text-white hover:text-white/90 transition-colors mb-4 cursor-pointer"
+                href={`${productsBase}/vector-linear-suspension`}
+                className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-4 cursor-pointer"
               >
                 <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                   {isFa
@@ -720,24 +736,24 @@ export default function BaldrFoscariniEditorialHomePage() {
                 <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
 
-              <p className="text-[15px] text-white/70 leading-relaxed text-justify font-light mb-8">
+              <p className="text-[15px] text-black/70 leading-relaxed text-justify font-light mb-8">
                 {isFa
-                  ? 'اکستروژن دقیق آلومینیوم ۶۰۶۳-T6 با محفظه اپتیکال مقعر ضد خیرگی. طراحی‌شده برای آرامش چشم، حذف آلودگی نوری و تجسم هندسه معلق در فضاهای معاصر.'
-                  : 'Precision-extruded architectural 6063-T6 aluminum with recessed optical chamber. Eliminating visible glare while anchoring space with minimal suspended grace.'}
+                  ? 'بدنهٔ باریک وکتور بالای میز معلق می‌ماند و نور را روی سطح آن می‌اندازد.'
+                  : 'Vector hangs above the table and lights the surface below.'}
               </p>
 
               {/* Engineering Micro Footnote */}
-              <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 text-xs font-mono text-white/60">
+              <div className="pt-6 border-t border-black/10 grid grid-cols-3 gap-4 text-xs font-mono text-black/60">
                 <div>
-                  <span className="block text-white font-medium text-sm">CRI &gt;95</span>
+                  <span className="block text-black font-medium text-sm">{isFa ? 'رنگ طبیعی' : 'Natural colour'}</span>
                   <span>{isFa ? 'وضوح رنگ' : 'Color Fidelity'}</span>
                 </div>
                 <div>
-                  <span className="block text-white font-medium text-sm">UGR &lt;16</span>
+                  <span className="block text-black font-medium text-sm">{isFa ? 'نور ملایم' : 'Soft light'}</span>
                   <span>{isFa ? 'بدون خیرگی' : 'Zero Glare'}</span>
                 </div>
                 <div>
-                  <span className="block text-white font-medium text-sm">5 Years</span>
+                  <span className="block text-black font-medium text-sm">5 Years</span>
                   <span>{isFa ? 'گارانتی رسمی' : 'Guarantee'}</span>
                 </div>
               </div>
@@ -751,13 +767,14 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Reversed rhythm: 2/3 Image on Left, 1/3 Text on Right
           - Macro tactile materiality (Natural stone, machined brass, optical acrylic)
          ===================================================================== */}
-      <section className="py-24 sm:py-32 bg-[#FBFBFA] border-b border-[#EBEAE6]">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+      <section className="spread">
+        <div className="spread-inner">
+          <span className="spread-label">{isFa ? 'صنعتگری و اصالت متریال | MAESTRIE' : 'CRAFTSMANSHIP & MATERIALITY | MAESTRIE'}</span>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* 2/3 Image Column (8 cols) */}
             <div className="lg:col-span-8 order-2 lg:order-1">
               <div className="aspect-[16/10] w-full overflow-hidden bg-black/5 relative group border border-[#EBEAE6]">
-                <img
+                <img loading="lazy" decoding="async"
                   src="/images/ai-docs/baldr-artistic-atelier.webp"
                   alt="Baldr Materiality & Craftsmanship"
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
@@ -772,9 +789,7 @@ export default function BaldrFoscariniEditorialHomePage() {
             {/* 1/3 Text Column (4 cols) */}
             <div className="lg:col-span-4 order-1 lg:order-2 flex flex-col justify-between">
               <div>
-                <span className="block text-xs uppercase tracking-widest text-[#777777] font-mono mb-4">
-                  {isFa ? 'صنعتگری و اصالت متریال | MAESTRIE' : 'CRAFTSMANSHIP & MATERIALITY | MAESTRIE'}
-                </span>
+                
 
                 <Link
                   href={aboutHref}
@@ -782,20 +797,20 @@ export default function BaldrFoscariniEditorialHomePage() {
                 >
                   <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                     {isFa
-                      ? 'تراش سنگ طبیعی، آلومینیوم آنودایز و اپتیک اپال'
-                      : 'Carved natural travertine, anodized alloy, and opal optics'}
+                      ? 'از سنگ و فلز تا چراغ'
+                      : 'From stone and metal to light'}
                   </h2>
                   <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
 
                 <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light mb-6">
                   {isFa
-                    ? 'هر چراغ بالدر حاصل هم‌نشینی متریال‌های طبیعی و صنایع دقیق مهندسی است. پایه‌های تراورتن دست‌تراش، بدنه‌های آلومینیوم با کیفیت هوافضا و چیپ‌های نوری اروپایی Citizen و Osram.'
-                    : 'Every Baldr fixture is born from the meeting of tactile raw earth and aeronautical engineering: hand-honed travertine, aerospace-grade aluminum, and European Citizen/Osram LED engines.'}
+                    ? 'سنگ را برای پایه می‌تراشیم و فلز را برای بدنه شکل می‌دهیم.'
+                    : 'Stone is carved for the base and metal is shaped for the body.'}
                 </p>
 
                 <div className="pt-4 border-t border-[#E5E4E0] text-xs text-[#888888] font-light">
-                  {isFa ? 'تراشکاری دقیق CNC ۶۰۶۳ — لنزهای میکروپریزماتیک بدون زردشدگی' : 'CNC-Milled 6063 Aluminum — Non-yellowing micro-prismatic optics'}
+                  {isFa ? 'جزئیات ساخت در کارگاه بالدر' : 'Made in the Baldr workshop'}
                 </div>
               </div>
             </div>
@@ -811,116 +826,18 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Dual-image hover: high-res architectural context + studio cutout reveal
           - Direct link to /products?category=...
          ===================================================================== */}
-      <section className="py-24 sm:py-32 bg-[#FFFFFF] border-b border-[#EBEAE6]">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-          {/* Header Row: Title Only (No descriptive paragraph) */}
-          <div className="flex items-end justify-between gap-6 mb-10">
-            <div>
-              <span className="block text-xs uppercase tracking-widest text-[#777777] font-mono mb-2">
-                {isFa ? 'کاتالوگ و دسته‌بندی‌ها | TYPOLOGY' : 'COLLECTIONS | ARCHITECTURAL FAMILIES'}
-              </span>
-              <h2 className="text-xl sm:text-3xl font-medium text-[#141416] tracking-tight">
-                {isFa ? 'کاوش در ۸ خانواده چراغ‌های بالدر' : 'Explore the 8 Baldr Luminaire Collections'}
-              </h2>
-            </div>
-
-            <span className="text-xs font-mono text-[#888888] tracking-widest select-none">
-              {categoryPage === 0 ? '01 / 02' : '02 / 02'}
-            </span>
-          </div>
-
-          {/* Row with Flanking Subdued <> Buttons (Left & Right of the 4-Category Grid) */}
-          <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
-            {/* Start Arrow Button (< in RTL, > in LTR) */}
-            <button
-              type="button"
-              onClick={() => setCategoryPage((prev) => (prev === 0 ? 1 : 0))}
-              aria-label={isFa ? 'دسته‌بندی‌های قبلی' : 'Previous categories'}
-              className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center border border-[#141416]/15 hover:border-[#141416]/40 text-[#141416]/30 hover:text-[#141416] bg-white transition-colors cursor-pointer rounded-none active:scale-95"
-            >
-              <ChevronRight className="w-4 h-4 rtl:inline ltr:hidden" />
-              <ChevronLeft className="w-4 h-4 rtl:hidden ltr:inline" />
-            </button>
-
-            {/* 4-Category Grid: Exactly 1 Photo + 1 Title per Box */}
-            <div className="flex-1 min-w-0">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={categoryPage}
-                  initial={{ opacity: 0, x: isFa ? -12 : 12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: isFa ? 12 : -12 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-                >
-                  {visibleCategories.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`${productsBase}?category=${item.slug}`}
-                      className="group block rounded-none overflow-hidden cursor-pointer"
-                    >
-                      {/* Pure Photo (4/5 portrait ratio with dual-image architectural hover) */}
-                      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F6F5F2] border border-[#EBEAE6] group-hover:border-[#141416]/30 transition-colors duration-500">
-                        {/* Architectural context photo */}
-                        <img
-                          src={item.image_url}
-                          alt={isFa ? item.name_fa : item.name_en}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-104"
-                          loading="lazy"
-                        />
-                        {/* Studio cutout reveal on hover */}
-                        <img
-                          src={item.studio_image}
-                          alt=""
-                          className="absolute inset-0 w-full h-full object-contain p-8 bg-white/95 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                          loading="lazy"
-                        />
-                      </div>
-
-                      {/* Pure Title Only */}
-                      <div className="pt-3.5 flex items-center justify-between gap-2">
-                        <h3 className="text-base sm:text-lg font-medium text-[#141416] group-hover:text-[#E40521] transition-colors leading-snug">
-                          {isFa ? item.name_fa : item.name_en}
-                        </h3>
-                        <ActionArrow className="w-4 h-4 text-[#E40521] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </div>
-                    </Link>
-                  ))}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* End Arrow Button (> in RTL, < in LTR) */}
-            <button
-              type="button"
-              onClick={() => setCategoryPage((prev) => (prev === 0 ? 1 : 0))}
-              aria-label={isFa ? 'دسته‌بندی‌های بعدی' : 'Next categories'}
-              className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center border border-[#141416]/15 hover:border-[#141416]/40 text-[#141416]/30 hover:text-[#141416] bg-white transition-colors cursor-pointer rounded-none active:scale-95"
-            >
-              <ChevronLeft className="w-4 h-4 rtl:inline ltr:hidden" />
-              <ChevronRight className="w-4 h-4 rtl:hidden ltr:inline" />
-            </button>
-          </div>
-
-          {/* Subdued Pagination Indicator Lines */}
-          <div className="mt-8 flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCategoryPage(0)}
-              aria-label={isFa ? 'مجموعه اول' : 'Collection 01'}
-              className={`h-0.5 transition-all duration-300 cursor-pointer rounded-none ${
-                categoryPage === 0 ? 'w-8 bg-[#E40521]' : 'w-3 bg-[#141416]/20 hover:bg-[#141416]/40'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setCategoryPage(1)}
-              aria-label={isFa ? 'مجموعه دوم' : 'Collection 02'}
-              className={`h-0.5 transition-all duration-300 cursor-pointer rounded-none ${
-                categoryPage === 1 ? 'w-8 bg-[#E40521]' : 'w-3 bg-[#141416]/20 hover:bg-[#141416]/40'
-              }`}
-            />
-          </div>
+      <section className="spread">
+        <div className="spread-inner">
+          <span className="spread-label">{isFa ? 'مجموعه‌ها' : 'Collections'}</span>
+          <h2 className="mb-5 text-2xl sm:text-4xl">{isFa ? 'چراغ‌ها بر اساس نوع' : 'Lighting by type'}</h2>
+          <nav aria-label={isFa ? 'دسته‌بندی محصولات' : 'Product categories'} className="typology-index">
+            {data.categories.map(category => (
+              <Link key={category.slug} href={`${productsBase}?category=${category.slug}`} className="group">
+                <img loading="lazy" decoding="async" src={categoryCovers[category.slug] ?? category.image_url} alt="" />
+                <span>{isFa ? category.name_fa : category.name_en}<ActionArrow size={16} /></span>
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -929,8 +846,9 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Physical monograph photo spread (baldr-catalogue-spread.webp)
           - Single clean download link with red ↗
          ===================================================================== */}
-      <section className="py-24 sm:py-32 bg-[#FBFBFA] border-b border-[#EBEAE6]">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+      <section className="spread">
+        <div className="spread-inner">
+          <span className="spread-label">{isFa ? 'مرجع فنی معماران | ARCHITECTURAL MONOGRAPH' : 'TECHNICAL MONOGRAPH | DOWNLOAD'}</span>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Catalog Open Spread Photo (7 cols) */}
             <div className="lg:col-span-7">
@@ -940,7 +858,7 @@ export default function BaldrFoscariniEditorialHomePage() {
                 className="group block relative overflow-hidden bg-black/5 cursor-pointer border border-[#EBEAE6]"
               >
                 <div className="aspect-[16/10] w-full overflow-hidden bg-white">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/images/baldr-catalogue-spread.webp"
                     alt="Baldr 2026 Official Catalogue"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
@@ -951,9 +869,7 @@ export default function BaldrFoscariniEditorialHomePage() {
 
             {/* Typographic Monograph Block (5 cols) */}
             <div className="lg:col-span-5">
-              <span className="block text-xs uppercase tracking-widest text-[#777777] font-mono mb-4">
-                {isFa ? 'مرجع فنی معماران | ARCHITECTURAL MONOGRAPH' : 'TECHNICAL MONOGRAPH | DOWNLOAD'}
-              </span>
+              
 
               <a
                 href="/downloads/Baldr-2026-Catalogue.pdf"
@@ -962,16 +878,16 @@ export default function BaldrFoscariniEditorialHomePage() {
               >
                 <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                   {isFa
-                    ? 'کاتالوگ جامع بالدر ۲۰۲۶ — ۱۵۱ صفحه مشخصات فوتومتریک و دیاگرام‌های CAD'
-                    : 'Official 2026 Catalogue — 151 pages of photometric data and CAD drawings'}
+                    ? 'کاتالوگ چراغ‌های بالدر ۲۰۲۶'
+                    : 'The 2026 Baldr lighting catalogue'}
                 </h2>
                 <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
               <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light mb-6">
                 {isFa
-                  ? 'مرجع کامل و جامع فنی برای معماران، دفاتر نورپردازی و مهندسین پروژه؛ شامل جدول‌های فوتومتری، منحنی‌های قطبی نور، دیاگرام‌های مقطع آلومینیوم و پروتکل‌های کنترل DALI-2.'
-                  : 'A rigorous specification resource for architects and lighting designers, containing complete polar luminous intensity curves, dimensional CAD profiles, and DALI-2 protocol integration schemas.'}
+                  ? 'مدل‌ها و اندازه‌ها را کنار هم ببینید و چراغ مناسب فضای خود را پیدا کنید.'
+                  : 'Browse designs and dimensions to find a light for your space.'}
               </p>
 
               {/* Single understated link */}
