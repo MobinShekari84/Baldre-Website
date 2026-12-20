@@ -19,6 +19,7 @@ import {
 import {
   Lang,
   HomepagePayload,
+  HomepageSectionContent,
   BaldrProduct,
   FALLBACK_HOMEPAGE_DATA,
   UI_TEXT,
@@ -187,6 +188,14 @@ export default function BaldrFoscariniEditorialHomePage() {
     ? { pendant: 'آویز', magnetic: 'سقفی و ریلی', sculptural: 'رومیزی', 'wall-floor': 'دیواری و ایستاده', outdoor: 'فضای باز' }
     : { pendant: 'Pendant', magnetic: 'Ceiling & track', sculptural: 'Table', 'wall-floor': 'Wall & floor', outdoor: 'Outdoor' };
 
+  const sections = data.sections ?? {};
+  const studioImages = sections.studio?.images?.length
+    ? sections.studio.images
+    : ['/images/baldr-inspiration-magnet-system.webp'];
+  const localizedCopy = (section: HomepageSectionContent | undefined, field: 'title' | 'body', fa = '', en = '') =>
+    section?.[`${field}_${lang}`]?.trim() || (isFa ? fa : en);
+  const craftBody = localizedCopy(sections.craft, 'body');
+
   // Arrow icons matching language direction
   const ActionArrow = isFa ? ArrowUpLeft : ArrowUpRight;
 
@@ -240,8 +249,11 @@ export default function BaldrFoscariniEditorialHomePage() {
         return res.json();
       })
       .then((payload: HomepagePayload) => {
-        if (mounted && payload?.products?.length) {
-          setData(payload);
+        if (mounted && payload) {
+          setData(payload.products?.length ? payload : {
+            ...FALLBACK_HOMEPAGE_DATA,
+            sections: payload.sections,
+          });
         }
       })
       .catch(() => {});
@@ -550,7 +562,7 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Pure typographic quiet manifesto in the corner + single red arrow link
          ===================================================================== */}
       <section ref={hero} className="editorial-hero relative w-full overflow-hidden bg-black">
-        <img src="/images/hero-architectural-lighting.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={sections.hero?.images?.[0] ?? "/images/hero-architectural-lighting.webp"} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         {playFilm && <video src="/videos/baldr-screen-loop.mp4" autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40 pointer-events-none" />
 
@@ -567,18 +579,18 @@ export default function BaldrFoscariniEditorialHomePage() {
               className="group inline-flex items-start gap-3 text-white cursor-pointer mb-4"
             >
               <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-medium leading-[1.2] tracking-tight group-hover:text-white/90 transition-colors">
-                {isFa
-                  ? 'جایی که نور زندگی می‌کند'
-                  : 'Where light lives.'}
+                {localizedCopy(sections.hero, 'title', 'جایی که نور زندگی می‌کند', 'Where light lives.')}
               </h1>
               <ActionArrow className="w-6 sm:w-8 h-6 sm:h-8 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
 
             {/* Layer 4: Narrative Body */}
             <p className="text-[15px] sm:text-base text-white/80 leading-relaxed font-light">
-              {isFa
-                ? 'چراغ‌هایی برای روشن کردن خانه، از میز غذاخوری تا گوشهٔ مطالعه.'
-                : 'Lighting for everyday spaces, from the dining table to a reading corner.'}
+              {localizedCopy(
+                sections.hero, 'body',
+                'چراغ‌هایی برای روشن کردن خانه، از میز غذاخوری تا گوشهٔ مطالعه.',
+                'Lighting for everyday spaces, from the dining table to a reading corner.',
+              )}
             </p>
             <button type="button" onClick={() => setPlayFilm(!playFilm)}
               className="group mt-4 inline-flex min-h-11 items-center gap-3 text-base font-medium text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
@@ -614,18 +626,18 @@ export default function BaldrFoscariniEditorialHomePage() {
                   className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-4 cursor-pointer"
                 >
                   <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
-                    {isFa
-                      ? 'چراغ چیست؟'
-                      : "What's in a lamp?"}
+                    {localizedCopy(sections.studio, 'title', 'چراغ چیست؟', "What's in a lamp?")}
                   </h2>
                   <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
 
                 {/* Layer 4: Narrative Body */}
                 <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light mb-6">
-                  {isFa
-                    ? 'چراغ برای بالدر هرگز یک کالای مصرفی نبوده است؛ بلکه تندیسی نوری است که در سکوت روز فضا را می‌آراید و با فرارسیدن شامگاه، احساسات انسان و اتمسفر معماری را بیدار می‌سازد.'
-                    : 'To Baldr, a lamp is never a commodity; it is a sculpted presence that inhabits space in daytime stillness and awakens the soul of architecture at dusk.'}
+                  {localizedCopy(
+                    sections.studio, 'body',
+                    'چراغ برای بالدر هرگز یک کالای مصرفی نبوده است؛ بلکه تندیسی نوری است که در سکوت روز فضا را می‌آراید و با فرارسیدن شامگاه، احساسات انسان و اتمسفر معماری را بیدار می‌سازد.',
+                    'To Baldr, a lamp is never a commodity; it is a sculpted presence that inhabits space in daytime stillness and awakens the soul of architecture at dusk.',
+                  )}
                 </p>
 
                 {/* Poetic Footnote */}
@@ -635,13 +647,17 @@ export default function BaldrFoscariniEditorialHomePage() {
               </div>
             </div>
 
-            <Link href={aboutHref} className="spread-image aspect-[16/10] md:col-span-8 group">
-              <img loading="lazy" decoding="async"
-                src="/images/baldr-inspiration-magnet-system.webp"
-                alt="Baldr Lighting Philosophy"
-                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
-              />
-            </Link>
+            <div className="studio-gallery md:col-span-8" data-count={studioImages.length}>
+              {studioImages.map(image => (
+                <Link key={image} href={aboutHref} className="spread-image group"
+                  aria-label={isFa ? 'آشنایی با استودیو بالدر' : 'About Baldr Studio'}
+                >
+                  <img loading="lazy" decoding="async" src={image} alt=""
+                    className="w-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -652,8 +668,8 @@ export default function BaldrFoscariniEditorialHomePage() {
           <div className="photo-spread-grid grid grid-cols-1 md:grid-cols-12">
             <Link href={projectsHref} className="spread-image group md:col-span-8">
               <img loading="lazy" decoding="async"
-                src="/images/project-tehran-penthouse.webp"
-                alt="Tehran Contemporary Residence"
+                src={sections.projects?.images?.[0] ?? "/images/project-tehran-penthouse.webp"}
+                alt={sections.projects?.images?.length ? (isFa ? "عکس پروژهٔ بالدر" : "Baldr project photo") : "Tehran Contemporary Residence"}
                 className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
               />
             </Link>
@@ -664,17 +680,21 @@ export default function BaldrFoscariniEditorialHomePage() {
                 className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-3"
               >
                 <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
-                  {isFa
-                    ? 'زیست‌بوم نور در فضا — تعامل خطوط نوری با مقیاس‌های بزرگ معماری'
-                    : 'Living With Light — Interplay of linear clarity and architectural volumes'}
+                  {localizedCopy(
+                    sections.projects, 'title',
+                    'زیست‌بوم نور در فضا — تعامل خطوط نوری با مقیاس‌های بزرگ معماری',
+                    'Living With Light — Interplay of linear clarity and architectural volumes',
+                  )}
                 </h2>
                 <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
 
               <p className="text-[15px] text-[#444444] leading-relaxed text-start font-light">
-                {isFa
-                  ? 'در پنت‌هاوس تهران، چراغ آویز فضای نشیمن را روشن می‌کند و نور ملایم کنار دیوار، بافت آن را نشان می‌دهد. در بخش پروژه‌ها ببینید نور چطور حال‌وهوای خانه‌ها و فضاهای دیگر را تغییر می‌دهد.'
-                  : 'In this Tehran penthouse, a pendant lights the seating area while a soft wash brings out the texture of the wall. Explore our projects to see how light changes the feel of homes and other spaces.'}
+                {localizedCopy(
+                  sections.projects, 'body',
+                  'در پنت‌هاوس تهران، چراغ آویز فضای نشیمن را روشن می‌کند و نور ملایم کنار دیوار، بافت آن را نشان می‌دهد. در بخش پروژه‌ها ببینید نور چطور حال‌وهوای خانه‌ها و فضاهای دیگر را تغییر می‌دهد.',
+                  'In this Tehran penthouse, a pendant lights the seating area while a soft wash brings out the texture of the wall. Explore our projects to see how light changes the feel of homes and other spaces.',
+                )}
               </p>
             </div>
           </div>
@@ -683,13 +703,19 @@ export default function BaldrFoscariniEditorialHomePage() {
 
       <section className="spread home-scene product-spread">
         <picture>
-          <source media="(max-width: 640px)" srcSet="/images/baldr-prod-pendant-arch.webp" />
-          <img loading="lazy" decoding="async" src="/images/baldr-wide-pendant.webp" alt="" />
+          <source media="(max-width: 640px)" srcSet={sections.product?.images?.[0] ?? "/images/baldr-prod-pendant-arch.webp"} />
+          <img loading="lazy" decoding="async" src={sections.product?.images?.[0] ?? "/images/baldr-wide-pendant.webp"} alt="" />
         </picture>
         <div className="scene-copy">
           <span lang="en" className="spread-label">PRODUCT</span>
-          <h2><Link href={`${productsBase}/vector-linear-suspension`}>{isFa ? 'چراغ آویز وکتور' : 'Vector pendant'} <ActionArrow /></Link></h2>
-          <p>{isFa ? 'خطی باریک از نور، بالای میز.' : 'A slender line of light above the table.'}</p>
+          <h2><Link href={`${productsBase}/vector-linear-suspension`}>{localizedCopy(sections.product, 'title', 'چراغ آویز وکتور', 'Vector pendant')} <ActionArrow /></Link></h2>
+          <p>
+            {localizedCopy(
+              sections.product, 'body',
+              'خطی باریک از نور، بالای میز.',
+              'A slender line of light above the table.',
+            )}
+          </p>
         </div>
       </section>
 
@@ -703,7 +729,7 @@ export default function BaldrFoscariniEditorialHomePage() {
               className="spread-image aspect-[16/10] md:col-span-8 group border border-[#EBEAE6]"
             >
               <img loading="lazy" decoding="async"
-                src="/images/baldr-catalogue-spread.webp"
+                src={sections.catalogue?.images?.[0] ?? "/images/baldr-catalogue-spread.webp"}
                 alt="Baldr 2026 Official Catalogue"
                 className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
               />
@@ -716,17 +742,17 @@ export default function BaldrFoscariniEditorialHomePage() {
                 className="group inline-flex items-start gap-3 text-[#141416] hover:text-[#E40521] transition-colors mb-4 cursor-pointer"
               >
                 <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
-                  {isFa
-                    ? 'کاتالوگ چراغ‌های بالدر ۲۰۲۶'
-                    : 'The 2026 Baldr lighting catalogue'}
+                  {localizedCopy(sections.catalogue, 'title', 'کاتالوگ چراغ‌های بالدر ۲۰۲۶', 'The 2026 Baldr lighting catalogue')}
                 </h2>
                 <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
               <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light mb-6">
-                {isFa
-                  ? 'مدل‌ها و اندازه‌ها را کنار هم ببینید و چراغ مناسب فضای خود را پیدا کنید.'
-                  : 'Browse designs and dimensions to find a light for your space.'}
+                {localizedCopy(
+                  sections.catalogue, 'body',
+                  'مدل‌ها و اندازه‌ها را کنار هم ببینید و چراغ مناسب فضای خود را پیدا کنید.',
+                  'Browse designs and dimensions to find a light for your space.',
+                )}
               </p>
 
               {/* Single understated link */}
@@ -744,10 +770,11 @@ export default function BaldrFoscariniEditorialHomePage() {
       </section>
 
       <section className="spread home-scene">
-        <img loading="lazy" decoding="async" src="/images/ai-docs/baldr-artistic-atelier.webp" alt="" />
+        <img loading="lazy" decoding="async" src={sections.craft?.images?.[0] ?? "/images/ai-docs/baldr-artistic-atelier.webp"} alt="" />
         <div className="scene-copy">
           <span lang="en" className="spread-label">CRAFT</span>
-          <h2><Link href={aboutHref}>{isFa ? 'از سنگ و فلز تا چراغ' : 'From stone and metal to light'} <ActionArrow /></Link></h2>
+          <h2><Link href={aboutHref}>{localizedCopy(sections.craft, 'title', 'از سنگ و فلز تا چراغ', 'From stone and metal to light')} <ActionArrow /></Link></h2>
+          {craftBody && <p>{craftBody}</p>}
         </div>
       </section>
 

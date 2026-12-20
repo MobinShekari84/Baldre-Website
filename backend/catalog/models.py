@@ -1,4 +1,46 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
+
+
+class HomepageSection(models.Model):
+    class Section(models.TextChoices):
+        HERO = "hero", "Hero (تصویر آغازین)"
+        STUDIO = "studio", "Studio (استودیو)"
+        PROJECTS = "projects", "Projects (پروژه‌ها)"
+        PRODUCT = "product", "Product (محصول)"
+        CATALOGUE = "catalogue", "Catalogue (کاتالوگ)"
+        CRAFT = "craft", "Craft (ساخت)"
+
+    section = models.CharField(max_length=16, choices=Section.choices, unique=True)
+    title_fa = models.CharField("عنوان فارسی", max_length=160, blank=True)
+    title_en = models.CharField("عنوان انگلیسی", max_length=160, blank=True)
+    body_fa = models.TextField("متن فارسی", max_length=600, blank=True)
+    body_en = models.TextField("متن انگلیسی", max_length=600, blank=True)
+    image = models.ImageField(
+        "تصویر اول", upload_to="homepage/", blank=True,
+        validators=[FileExtensionValidator(["webp"])],
+    )
+    image_2 = models.ImageField(
+        "تصویر دوم", upload_to="homepage/", blank=True,
+        validators=[FileExtensionValidator(["webp"])],
+    )
+    image_3 = models.ImageField(
+        "تصویر سوم", upload_to="homepage/", blank=True,
+        validators=[FileExtensionValidator(["webp"])],
+    )
+
+    class Meta:
+        verbose_name = "بخش صفحهٔ خانه"
+        verbose_name_plural = "ویرایش صفحهٔ خانه"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(section="studio") | models.Q(image_2="", image_3=""),
+                name="homepage_extra_images_studio_only",
+            ),
+        ]
+
+    def __str__(self):
+        return self.get_section_display()
 
 
 class Category(models.Model):

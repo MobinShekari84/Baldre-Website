@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 from django.views.generic import RedirectView
@@ -25,4 +27,4 @@ urlpatterns = [
     path('api/projects/<slug:slug>/', ProjectDetailAPIView.as_view(), name='api-project-detail'),
     path('api/news/', NewsListAPIView.as_view(), name='api-news'),
     path('api/inquiries/', ConsultationInquiryAPIView.as_view(), name='api-inquiries'),
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

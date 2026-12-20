@@ -1,5 +1,46 @@
+from django import forms
 from django.contrib import admin
-from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry
+from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection
+
+
+class HomepageSectionForm(forms.ModelForm):
+    class Meta:
+        model = HomepageSection
+        fields = ("title_fa", "title_en", "body_fa", "body_en", "image", "image_2", "image_3")
+
+    def clean(self):
+        data = super().clean()
+        for field in ("image", "image_2", "image_3"):
+            image = getattr(data.get(field), "image", None)
+            if image and image.format != "WEBP":
+                self.add_error(field, "فقط تصویر با فرمت WebP بارگذاری کنید.")
+        return data
+
+
+@admin.register(HomepageSection)
+class HomepageSectionAdmin(admin.ModelAdmin):
+    form = HomepageSectionForm
+    list_display = ("section", "title_fa", "title_en")
+    readonly_fields = ("section",)
+    ordering = ("pk",)
+
+    def get_fieldsets(self, request, obj=None):
+        images = ("image", "image_2", "image_3") if obj and obj.section == HomepageSection.Section.STUDIO else ("image",)
+        return (
+            (None, {"fields": ("section",), "description": "تغییرات بعد از ذخیره در صفحهٔ خانه نمایش داده می‌شوند."}),
+            ("فارسی", {"fields": ("title_fa", "body_fa"), "description": "فیلد خالی از متن اصلی قالب استفاده می‌کند."}),
+            ("English", {"fields": ("title_en", "body_en"), "description": "Empty fields use the original template copy."}),
+            ("تصاویر WebP", {
+                "fields": images,
+                "description": "تصاویر به ترتیب شماره نمایش داده می‌شوند. اگر تصویری انتخاب نشود، تصویر اصلی قالب نمایش داده می‌شود.",
+            }),
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Category)

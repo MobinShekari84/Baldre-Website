@@ -5,6 +5,8 @@
   min-block-size: 100svh;
 }
 .editorial-hero { display: grid; }
+.hero-copy, .photo-spread, .scene-copy { overflow-wrap: anywhere; }
+.hero-copy p, .photo-spread p, .scene-copy p { white-space: pre-line; }
 .hero-copy p { text-align: right; }
 .spread { display: grid; grid-template-columns: minmax(0,1fr); padding-block: clamp(1rem, 2vw, 2rem); background: white; }
 :is(.photo-spread, .product-spread) + :is(.photo-spread, .product-spread) { position: relative; }
@@ -32,6 +34,29 @@
 .photo-spread .spread-inner { display: grid; grid-template-rows: auto 1fr; }
 .photo-spread .spread-image { aspect-ratio: auto; min-block-size: 7rem; }
 .photo-spread .spread-image img { position: absolute; inset: 0; }
+.studio-gallery { display: grid; min-inline-size: 0; }
+.studio-gallery[data-count="1"] img { height: 100%; }
+.studio-gallery[data-count="2"],
+.studio-gallery[data-count="3"] {
+  align-self: center;
+  align-items: start;
+  gap: clamp(.4rem, 1.4vw, 1.5rem);
+}
+.studio-gallery[data-count="2"] {
+  direction: ltr;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+.studio-gallery[data-count="3"] { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.05fr) minmax(0, .8fr); }
+.photo-spread .studio-gallery:not([data-count="1"]) .spread-image { min-block-size: 0; }
+.photo-spread .studio-gallery:not([data-count="1"]) img {
+  display: block;
+  position: static;
+  height: auto;
+  max-block-size: 55svh;
+  object-fit: contain;
+  object-position: top;
+}
+.photo-spread .studio-gallery[data-count="2"] > :nth-child(2) img { max-block-size: 41svh; }
 .type-spread { padding-block: 0; }
 .type-gallery {
   display: grid;
@@ -111,7 +136,7 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
 @media (min-width: 768px) and (orientation: portrait) {
   .photo-spread-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
   .photo-spread-grid > * { grid-column: 1; }
-  .photo-spread-grid > .spread-image { grid-row: 1; }
+  .photo-spread-grid > :is(.spread-image, .studio-gallery) { grid-row: 1; }
 
 }
 

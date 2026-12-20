@@ -1,5 +1,21 @@
 from rest_framework import serializers
-from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry
+from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection
+
+
+class HomepageSectionSerializer(serializers.ModelSerializer):
+    images = serializers.SerializerMethodField()
+
+    class Meta:
+        model = HomepageSection
+        fields = ("title_fa", "title_en", "body_fa", "body_en", "images")
+
+    def get_images(self, section):
+        request = self.context["request"]
+        return [
+            request.build_absolute_uri(image.url)
+            for image in (section.image, section.image_2, section.image_3)
+            if image
+        ]
 
 
 class CategorySerializer(serializers.ModelSerializer):

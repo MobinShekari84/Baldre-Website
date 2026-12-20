@@ -142,6 +142,14 @@ export interface BaldrNews {
   location_badge_en: string;
 }
 
+export interface HomepageSectionContent {
+  title_fa: string;
+  title_en: string;
+  body_fa: string;
+  body_en: string;
+  images: string[];
+}
+
 export interface HomepagePayload {
   brand: {
     name_en: string;
@@ -164,6 +172,7 @@ export interface HomepagePayload {
   products: BaldrProduct[];
   projects: BaldrProject[];
   news: BaldrNews[];
+  sections?: Partial<Record<'hero' | 'studio' | 'projects' | 'product' | 'catalogue' | 'craft', HomepageSectionContent>>;
 }
 
 export interface FlosHeroSlide {

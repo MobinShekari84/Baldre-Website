@@ -1,13 +1,14 @@
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry
+from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection
 from .serializers import (
     CategorySerializer,
     ProductSerializer,
     ArchitecturalProjectSerializer,
     NewsHighlightSerializer,
     ConsultationInquirySerializer,
+    HomepageSectionSerializer,
 )
 
 
@@ -37,6 +38,10 @@ class HomepageDataAPIView(APIView):
             "products": ProductSerializer(products, many=True).data,
             "projects": ArchitecturalProjectSerializer(projects, many=True).data,
             "news": NewsHighlightSerializer(news, many=True).data,
+            "sections": {
+                section.section: HomepageSectionSerializer(section, context={"request": request}).data
+                for section in HomepageSection.objects.all()
+            },
         })
 
 
