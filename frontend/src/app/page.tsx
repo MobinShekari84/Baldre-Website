@@ -13,6 +13,8 @@ import {
   X,
   ChevronDown,
   Menu,
+  Play,
+  Square,
 } from 'lucide-react';
 import {
   Lang,
@@ -160,14 +162,14 @@ export default function BaldrFoscariniEditorialHomePage() {
   const dir = isFa ? 'rtl' : 'ltr';
   const t = UI_TEXT[lang];
 
-  // Scroll state for floating header
-  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [hasPassedHero, setHasPassedHero] = useState(false);
 
   // Mega menu and mobile drawer states
   const [isVisualMegaMenuOpen, setIsVisualMegaMenuOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   const home = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLElement>(null);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [playFilm, setPlayFilm] = useState(false);
 
@@ -194,17 +196,27 @@ export default function BaldrFoscariniEditorialHomePage() {
   }, [lang, dir]);
 
   useEffect(() => {
+    const heroSection = hero.current;
+    if (!heroSection) return;
+
     let lastY = window.scrollY;
+    const updateHeaderTheme = () => {
+      setHasPassedHero(heroSection.getBoundingClientRect().bottom <= 0);
+    };
     const handleScroll = () => {
       const y = Math.max(0, window.scrollY);
-      setIsScrolled(y > 30);
+      updateHeaderTheme();
       if (Math.abs(y - lastY) < 6 && y > 30) return;
       setHeaderHidden(y > 80 && y > lastY);
       lastY = y;
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', updateHeaderTheme);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateHeaderTheme);
+    };
   }, []);
 
   useEffect(() => {
@@ -280,7 +292,7 @@ export default function BaldrFoscariniEditorialHomePage() {
       <header
         data-hidden={headerHidden && !isMobileMenuOpen && !isVisualMegaMenuOpen}
         className={`fixed top-0 inset-x-0 z-40 w-full transition-all duration-300 ${
-          isScrolled
+          hasPassedHero
             ? 'bg-white border-b border-black/10 text-[#141416]'
             : 'bg-transparent text-white border-b border-white/15'
         }`}
@@ -326,20 +338,20 @@ export default function BaldrFoscariniEditorialHomePage() {
                 className={`transition-colors cursor-pointer ${
                   isFa
                     ? 'font-bold text-[#E40521]'
-                    : isScrolled
+                    : hasPassedHero
                     ? 'text-[#666666] hover:text-[#141416]'
                     : 'text-white/70 hover:text-white'
                 }`}
               >
                 Fa
               </Link>
-              <span className={`text-[10px] ${isScrolled ? 'text-[#CCCCCC]' : 'text-white/30'}`}>|</span>
+              <span className={`text-[10px] ${hasPassedHero ? 'text-[#CCCCCC]' : 'text-white/30'}`}>|</span>
               <Link
                 href="/en"
                 className={`transition-colors cursor-pointer ${
                   !isFa
                     ? 'font-bold text-[#E40521]'
-                    : isScrolled
+                    : hasPassedHero
                     ? 'text-[#666666] hover:text-[#141416]'
                     : 'text-white/70 hover:text-white'
                 }`}
@@ -353,7 +365,7 @@ export default function BaldrFoscariniEditorialHomePage() {
               href="/downloads/Baldr-2026-Catalogue.pdf"
               download
               className={`hidden sm:inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
-                isScrolled
+                hasPassedHero
                   ? 'text-[#444444] hover:text-[#E40521]'
                   : 'text-white/80 hover:text-white'
               }`}
@@ -537,12 +549,12 @@ export default function BaldrFoscariniEditorialHomePage() {
           - Full viewport architectural scene with 1080p ambient video loop
           - Pure typographic quiet manifesto in the corner + single red arrow link
          ===================================================================== */}
-      <section className="editorial-hero relative w-full overflow-hidden bg-black">
+      <section ref={hero} className="editorial-hero relative w-full overflow-hidden bg-black">
         <img src="/images/hero-architectural-lighting.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         {playFilm && <video src="/videos/baldr-screen-loop.mp4" autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40 pointer-events-none" />
 
-        <div className="relative z-10 h-full w-full px-6 sm:px-10 lg:px-14 pb-16 sm:pb-20 flex flex-col justify-end">
+        <div className="relative z-10 h-full w-full px-6 sm:px-10 lg:px-14 pb-5 sm:pb-8 flex flex-col justify-end">
           <div className="hero-copy ml-auto max-w-xl text-right">
             {/* Layer 1: Kicker */}
             <span className="block text-xs uppercase tracking-widest text-white/70 font-mono mb-3">
@@ -568,12 +580,17 @@ export default function BaldrFoscariniEditorialHomePage() {
                 ? 'چراغ‌هایی برای روشن کردن خانه، از میز غذاخوری تا گوشهٔ مطالعه.'
                 : 'Lighting for everyday spaces, from the dining table to a reading corner.'}
             </p>
+            <button type="button" onClick={() => setPlayFilm(!playFilm)}
+              className="group mt-4 inline-flex min-h-11 items-center gap-3 text-base font-medium text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <span className="grid size-11 shrink-0 place-items-center bg-[#E40521] transition-colors group-hover:bg-[#BE041C]">
+                {playFilm
+                  ? <Square aria-hidden="true" className="size-4 fill-current" />
+                  : <Play aria-hidden="true" className="size-5 fill-current" />}
+              </span>
+              {playFilm ? (isFa ? 'توقف فیلم' : 'Stop film') : (isFa ? 'پخش فیلم' : 'Play film')}
+            </button>
           </div>
         </div>
-        <button type="button" aria-pressed={playFilm} onClick={() => setPlayFilm(!playFilm)}
-          className="absolute z-10 bottom-5 end-6 border-b border-white/60 text-white text-sm">
-          {playFilm ? (isFa ? 'توقف فیلم' : 'Stop film') : (isFa ? 'پخش فیلم' : 'Play film')}
-        </button>
       </section>
 
       {/* =====================================================================
@@ -664,7 +681,7 @@ export default function BaldrFoscariniEditorialHomePage() {
         </div>
       </section>
 
-      <section className="spread home-scene">
+      <section className="spread home-scene product-spread">
         <picture>
           <source media="(max-width: 640px)" srcSet="/images/baldr-prod-pendant-arch.webp" />
           <img loading="lazy" decoding="async" src="/images/baldr-wide-pendant.webp" alt="" />
@@ -676,7 +693,7 @@ export default function BaldrFoscariniEditorialHomePage() {
         </div>
       </section>
 
-      <section className="spread photo-spread">
+      <section className="spread photo-spread catalogue-spread">
         <div className="spread-inner">
           <span lang="en" className="spread-label">CATALOGUE</span>
           <div className="photo-spread-grid grid grid-cols-1 md:grid-cols-12">
