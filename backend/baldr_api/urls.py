@@ -1,3 +1,4 @@
+from catalog.account import account
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -18,6 +19,7 @@ admin.site.site_title = "Baldr Lighting Admin"
 admin.site.index_title = "مدیریت کاتالوگ محصولات، پروژه‌های معماری و اخبار"
 
 urlpatterns = [
+    path("api/account/", account),
     path('', RedirectView.as_view(url='http://localhost:3000', permanent=False), name='root-redirect'),
     path('admin/', admin.site.urls),
     path('api/homepage/', HomepageDataAPIView.as_view(), name='api-homepage'),

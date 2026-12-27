@@ -34,8 +34,8 @@ class HomepageSection(models.Model):
         verbose_name_plural = "ویرایش صفحهٔ خانه"
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(section="studio") | models.Q(image_2="", image_3=""),
-                name="homepage_extra_images_studio_only",
+                condition=models.Q(section="studio") | models.Q(section="product", image_3="") | models.Q(image_2="", image_3=""),
+                name="homepage_extra_images_studio_product",
             ),
         ]
 
@@ -89,6 +89,7 @@ def default_professional_downloads():
 
 
 class Product(models.Model):
+    saved_by = models.ManyToManyField("auth.User", related_name="saved_products", blank=True, editable=False)
     # 1. Core Identity & Marketing (Bilingual)
     name_fa = models.CharField(max_length=200)
     name_en = models.CharField(max_length=200)

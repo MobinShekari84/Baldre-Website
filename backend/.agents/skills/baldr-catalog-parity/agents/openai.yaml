@@ -1,0 +1,4 @@
+interface:
+  display_name: "Baldr Catalog Parity"
+  short_description: "Compare live and fallback Baldr product data"
+  default_prompt: "Use $baldr-catalog-parity to explain discrepancies between the catalog and the API."

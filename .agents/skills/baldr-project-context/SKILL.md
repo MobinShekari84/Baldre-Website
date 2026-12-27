@@ -41,3 +41,7 @@ This project is the official luxury website for **Baldr** (بالدر), a premie
 * Strictly **Bilingual (Farsi + English)**.
 * Dynamic RTL support for Persian (`/`) and LTR for English (`/en`).
 * Typography: 8 local weights of `Yekan Bakh Fa` (`woff2`).
+
+## Use this context in the repository
+
+Design for architects and lighting designers moving from a project photograph to a luminaire, its technical specifications and a conversation with the studio. Use the [repository guide](../../../AGENTS.md) to locate the relevant route, catalog source or original asset. When older plans use “Baldre”, retain existing compatibility paths and use “Baldr” in new English copy.

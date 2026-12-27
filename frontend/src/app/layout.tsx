@@ -1,3 +1,4 @@
+import {MembersProvider} from './member';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
@@ -41,7 +42,7 @@ export default function RootLayout({
       <body
         className={`${yekanBakh.className} font-farsi bg-[#FFFFFF] text-[#111111] selection:bg-[#111111] selection:text-[#FFFFFF] antialiased`}
       >
-        {children}
+        <MembersProvider>{children}</MembersProvider>
       </body>
     </html>
   );

@@ -1,0 +1,9 @@
+# Baldr working state · 2026-12-27
+
+- Next.js App Router + Django REST. Home uses frontend/src/app/page.tsx and editorial-home.css. All internal pages including detail routes and showroom temporarily render pending-page.tsx in both languages. Replace each route export as its design is approved. Previous UI is archived locally under backups/. The home catalogue image and title still download the PDF. Check both locales and narrow layouts.
+- Home studio shows a second fallback photo when needed. One left-edge connector leads to Projects. Product scene expects matching WebP day/night images in image and image_2. Without a night photo it simulates dimming.
+- Home navigation shares four destinations in both languages and sizes: Products, Projects, Architects & Professionals, Contact us. Products and search inherit the header surface. Over the hero both open on translucent charcoal with white text, then switch to white with dark text beyond it. Close panels on navigation and downward scroll. Show the header on focus entry without pinning it while focus remains.
+- Search sends q to the temporary products page. Results, contact form and product selection controls await redesign. Account controls live in frontend/src/app/member.tsx. The /member route forwards GET and POST to Django /api/account/ with session and CSRF cookies. Saved products require migration 0005 and an existing database slug.
+- Last observed local catalog had 12 products versus 8 bundled products. Inspect actual API responses before changing identifiers. Do not reseed over editor data.
+- Deployment needs NEXT_PUBLIC_API_URL, BALDR_FRONTEND_ORIGINS, DJANGO_DEBUG=0 and a private DJANGO_SECRET_KEY. Email verification and password recovery are pending.
+- Local preview is available via ./start-baldr.sh. Full browser sign-in and saved-item flow still needs verification when product UI returns.

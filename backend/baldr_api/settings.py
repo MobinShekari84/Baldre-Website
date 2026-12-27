@@ -3,9 +3,12 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-baldr-luxury-lighting-tehran-secret-key-2026'
-
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+if DEBUG:
+    from django.core.management.utils import get_random_secret_key
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
+else:
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 ALLOWED_HOSTS = ['*']
 
@@ -76,3 +79,8 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ]
 }
+
+CSRF_TRUSTED_ORIGINS = os.environ.get("BALDR_FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+CORS_URLS_REGEX = r"^/api/(?!account/).*"
+if not DEBUG:
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True

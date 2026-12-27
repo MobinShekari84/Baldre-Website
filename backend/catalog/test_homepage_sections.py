@@ -70,3 +70,15 @@ class HomepageSectionsTests(TestCase):
     def test_other_sections_cannot_store_a_second_image(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             HomepageSection.objects.filter(section="projects").update(image_2="homepage/extra.webp")
+
+    def test_product_day_and_night(self):
+        product = HomepageSection.objects.get(section="product")
+        url = reverse("admin:catalog_homepagesection_change", args=[product.pk])
+        response = self.client.post(url, {
+            "image": self.upload("day.webp"),
+            "image_2": self.upload("night.webp"),
+            "_save": "Save",
+        })
+        self.assertEqual(response.status_code, 302)
+        images = self.client.get(reverse("api-homepage")).json()["sections"]["product"]["images"]
+        self.assertEqual([url.split("/")[-1] for url in images], ["day.webp", "night.webp"])

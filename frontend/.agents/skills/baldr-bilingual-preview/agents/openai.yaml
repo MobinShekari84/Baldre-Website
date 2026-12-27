@@ -1,0 +1,4 @@
+interface:
+  display_name: "Baldr Bilingual Preview"
+  short_description: "Check Persian and English journeys in a Baldr preview"
+  default_prompt: "Use $baldr-bilingual-preview to verify the changed pages in Persian and English."

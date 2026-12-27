@@ -26,13 +26,15 @@ class HomepageSectionAdmin(admin.ModelAdmin):
 
     def get_fieldsets(self, request, obj=None):
         images = ("image", "image_2", "image_3") if obj and obj.section == HomepageSection.Section.STUDIO else ("image",)
+        if obj and obj.section == HomepageSection.Section.PRODUCT:
+            images = ("image", "image_2")
         return (
             (None, {"fields": ("section",), "description": "تغییرات بعد از ذخیره در صفحهٔ خانه نمایش داده می‌شوند."}),
             ("فارسی", {"fields": ("title_fa", "body_fa"), "description": "فیلد خالی از متن اصلی قالب استفاده می‌کند."}),
             ("English", {"fields": ("title_en", "body_en"), "description": "Empty fields use the original template copy."}),
             ("تصاویر WebP", {
                 "fields": images,
-                "description": "تصاویر به ترتیب شماره نمایش داده می‌شوند. اگر تصویری انتخاب نشود، تصویر اصلی قالب نمایش داده می‌شود.",
+                "description": "تصویر اول روز و تصویر دوم شب، با قاب یکسان." if obj and obj.section == "product" else "تصاویر به ترتیب شماره نمایش داده می‌شوند. اگر تصویری انتخاب نشود، تصویر اصلی قالب نمایش داده می‌شود.",
             }),
         )
 
