@@ -1,21 +1,22 @@
 from django import forms
 from django.contrib import admin
-from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection
+from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection, Studio
 
 
-class HomepageSectionForm(forms.ModelForm):
-    class Meta:
-        model = HomepageSection
-        fields = ("title_fa", "title_en", "body_fa", "body_en", "image", "image_2", "image_3")
-
+class WebPForm(forms.ModelForm):
     def clean(self):
         data = super().clean()
-        for field in ("image", "image_2", "image_3"):
+        for field in self.files:
             image = getattr(data.get(field), "image", None)
             if image and image.format != "WEBP":
                 self.add_error(field, "فقط تصویر با فرمت WebP بارگذاری کنید.")
         return data
 
+
+class HomepageSectionForm(WebPForm):
+    class Meta:
+        model = HomepageSection
+        fields = ("title_fa", "title_en", "body_fa", "body_en", "image", "image_2", "image_3")
 
 @admin.register(HomepageSection)
 class HomepageSectionAdmin(admin.ModelAdmin):
@@ -55,6 +56,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    form = WebPForm
     list_display = (
         'sku', 'name_fa', 'name_en', 'category',
         'wattage_w', 'luminous_flux_lm', 'color_rendering_index_cri',
@@ -100,8 +102,9 @@ class ProductAdmin(admin.ModelAdmin):
             )
         }),
         ('۵. تصاویر، فایل‌های فنی معماران و واریانت‌ها (Media, IES/CAD & Variants)', {
+            'description': 'عکس‌های WebP را مستقیم بارگذاری کنید. عکس‌های اصلی و دوم بر مسیرهای قبلی اولویت دارند.',
             'fields': (
-                'hero_image_url',
+                'cover', 'alternate', 'hero_image_url',
                 'gallery_images',
                 'dimension_diagram_url',
                 'professional_downloads',
@@ -111,8 +114,37 @@ class ProductAdmin(admin.ModelAdmin):
     )
 
 
+class ProjectForm(WebPForm):
+    luminaires_used = forms.MultipleChoiceField(label="چراغ‌های پروژه", required=False,
+        widget=forms.CheckboxSelectMultiple)
+
+    class Meta:
+        model = ArchitecturalProject
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        lights = {p.sku: f"{p.name_fa} — {p.sku}" for p in Product.objects.all()}
+        for sku in self.instance.luminaires_used or []:
+            lights.setdefault(sku, sku)
+        self.fields["luminaires_used"].choices = lights.items()
+
+    def clean_metrics_json(self):
+        value = self.cleaned_data["metrics_json"]
+        if value is not None and not isinstance(value, dict):
+            raise forms.ValidationError("مشخصات باید به صورت شیء JSON باشند.")
+        return value or {}
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("cover") and not data.get("image_url"):
+            self.add_error("cover", "عکس اصلی یا مسیر تصویر را وارد کنید.")
+        return data
+
+
 @admin.register(ArchitecturalProject)
 class ArchitecturalProjectAdmin(admin.ModelAdmin):
+    form = ProjectForm
     list_display = ('code', 'title_fa', 'title_en', 'location_fa', 'architect_fa', 'year', 'order')
     list_editable = ('order',)
     search_fields = ('code', 'title_fa', 'title_en', 'location_fa', 'architect_fa')
@@ -137,17 +169,17 @@ class ArchitecturalProjectAdmin(admin.ModelAdmin):
         }),
         ('۳. تصاویر، گالری و متریال (Media & Gallery)', {
             'fields': (
-                'image_url',
+                'cover', 'alternate', 'image_url',
                 'gallery_images',
             ),
-            'description': 'تمام تصاویر باید با فرمت .webp و در پوشه frontend/public/images/ باشند.'
+            'description': 'عکس‌های WebP را مستقیم بارگذاری کنید. در صورت بارگذاری، عکس‌ها بر مسیرهای قبلی اولویت دارند.'
         }),
         ('۴. چراغ‌های استفاده‌شده و شاخص‌های فنی (Luminaires & Technical Metrics)', {
             'fields': (
                 'luminaires_used',
                 'metrics_json',
             ),
-            'description': 'کدهای SKU چراغ‌های به‌کاررفته در پروژه و شاخص‌های مساحت، CRI، CCT و پروتکل کنترل به صورت JSON.'
+            'description': 'چراغ‌ها را انتخاب کنید. مشخصات اختیاری، نمونه: {"area_sqm": 100, "cri": ">90", "cct": "3000K", "control": "DALI"}'
         }),
     )
 
@@ -161,6 +193,34 @@ class NewsHighlightAdmin(admin.ModelAdmin):
 
 @admin.register(ConsultationInquiry)
 class ConsultationInquiryAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'company_or_studio', 'phone_or_email', 'project_type', 'created_at')
-    readonly_fields = ('created_at',)
-    search_fields = ('full_name', 'company_or_studio', 'phone_or_email')
+    list_display = ("full_name", "phone_or_email", "project_type", "created_at", "notified_at", "handled")
+    readonly_fields = ("full_name", "phone_or_email", "company_or_studio", "project_type", "message", "created_at", "notified_at")
+    list_editable = ("handled",)
+    list_filter = ("handled", ("notified_at", admin.EmptyFieldListFilter))
+    search_fields = ("full_name", "company_or_studio", "phone_or_email", "message")
+    actions = ["retry"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="ارسال دوبارهٔ اعلان‌های ارسال‌نشده", permissions=["change"])
+    def retry(self, request, queryset):
+        from .notifications import notify
+        pending = list(queryset.filter(notified_at__isnull=True))
+        sent = sum(notify(item) for item in pending)
+        self.message_user(request, f"{sent} از {len(pending)} اعلان ارسال شد.", level="warning" if sent < len(pending) else "success")
+
+
+@admin.register(Studio)
+class StudioAdmin(admin.ModelAdmin):
+    form = WebPForm
+    fieldsets = (
+        ("ارتباط با ما", {"fields": ("phone", "email", "inbox", "address_fa", "address_en", "hours_fa", "hours_en", "contact_image")}),
+        ("دربارهٔ بالدر", {"fields": ("about_fa", "about_en", "about_image")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

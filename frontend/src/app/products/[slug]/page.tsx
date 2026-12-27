@@ -1,1 +1,5 @@
-export { default } from '@/app/pending-page';
+import Detail from '../../detail';
+
+export default function Page() {
+  return <Detail kind="products"/>;
+}

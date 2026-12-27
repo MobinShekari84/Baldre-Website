@@ -1,1 +1,5 @@
-export { default } from '@/app/pending-page';
+import Collection from '../collection';
+
+export default function Page() {
+  return <Collection kind="products"/>;
+}

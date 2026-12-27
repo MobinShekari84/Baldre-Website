@@ -84,3 +84,13 @@ CSRF_TRUSTED_ORIGINS = os.environ.get("BALDR_FRONTEND_ORIGINS", "http://localhos
 CORS_URLS_REGEX = r"^/api/(?!account/).*"
 if not DEBUG:
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+
+# No outbound mail until the operator configures a sender and transport.
+EMAIL_HOST = os.environ.get("BALDR_SMTP_HOST", "")
+EMAIL_PORT = int(os.environ.get("BALDR_SMTP_PORT", "587"))
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_HOST_USER = os.environ.get("BALDR_SMTP_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("BALDR_SMTP_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("BALDR_FROM_EMAIL", EMAIL_HOST_USER)
+EMAIL_TIMEOUT = 5

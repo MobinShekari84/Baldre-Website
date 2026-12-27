@@ -88,7 +88,15 @@ def default_professional_downloads():
     }
 
 
-class Product(models.Model):
+class CatalogImages(models.Model):
+    cover = models.ImageField("عکس اصلی", upload_to="catalog/", blank=True, validators=[FileExtensionValidator(["webp"])])
+    alternate = models.ImageField("عکس دوم هنگام حرکت نشانگر", upload_to="catalog/", blank=True, validators=[FileExtensionValidator(["webp"])])
+
+    class Meta:
+        abstract = True
+
+
+class Product(CatalogImages):
     saved_by = models.ManyToManyField("auth.User", related_name="saved_products", blank=True, editable=False)
     # 1. Core Identity & Marketing (Bilingual)
     name_fa = models.CharField(max_length=200)
@@ -155,7 +163,7 @@ class Product(models.Model):
         return f"{self.sku} — {self.name_fa} ({self.name_en})"
 
 
-class ArchitecturalProject(models.Model):
+class ArchitecturalProject(CatalogImages):
     slug = models.SlugField(unique=True)
     code = models.CharField(max_length=40, default='PRJ-TEH-01')
     title_fa = models.CharField(max_length=200)
@@ -175,10 +183,10 @@ class ArchitecturalProject(models.Model):
     challenge_en = models.TextField(blank=True, default='')
     solution_fa = models.TextField(blank=True, default='')
     solution_en = models.TextField(blank=True, default='')
-    image_url = models.CharField(max_length=500)
+    image_url = models.CharField(max_length=500, blank=True)
     gallery_images = models.JSONField(default=list, blank=True)
-    luminaires_used = models.JSONField(default=list)
-    metrics_json = models.JSONField(default=dict)
+    luminaires_used = models.JSONField(default=list, blank=True)
+    metrics_json = models.JSONField(default=dict, blank=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -222,6 +230,9 @@ class ConsultationInquiry(models.Model):
     message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    notified_at = models.DateTimeField("زمان ارسال اعلان", null=True, blank=True)
+    handled = models.BooleanField("پیگیری شد", default=False, db_default=False)
+
     class Meta:
         ordering = ['-created_at']
         verbose_name = 'Consultation Inquiry (درخواست مشاوره)'
@@ -229,3 +240,23 @@ class ConsultationInquiry(models.Model):
 
     def __str__(self):
         return f"{self.full_name} ({self.phone_or_email})"
+
+class Studio(models.Model):
+    email = models.EmailField("ایمیل عمومی", default="info@baldr.ir")
+    inbox = models.EmailField("گیرندهٔ خصوصی پیام‌ها", blank=True, help_text="اگر خالی باشد پیام به ایمیل عمومی ارسال می‌شود.")
+    phone = models.CharField("تلفن", max_length=40, default="+98 (21) 2620 4800")
+    address_fa = models.CharField("آدرس فارسی", max_length=250, default="تهران، الهیه، خیابان فرشته، پلاک ۱۴۲")
+    address_en = models.CharField("آدرس انگلیسی", max_length=250, default="No. 142, Fereshteh St., Elahiyeh, Tehran")
+    hours_fa = models.CharField("ساعات کاری فارسی", max_length=150, default="شنبه تا چهارشنبه، ۹ تا ۱۸")
+    hours_en = models.CharField("ساعات کاری انگلیسی", max_length=150, default="Saturday to Wednesday, 09:00 — 18:00")
+    about_fa = models.TextField("دربارهٔ بالدر", max_length=2500, default="بالدر استودیوی طراحی و مهندسی روشنایی در تهران است. در کنار معماران، مسیر نور را از نخستین طرح تا نصب چراغ در فضا دنبال می‌کنیم.")
+    about_en = models.TextField("دربارهٔ بالدر به انگلیسی", max_length=2500, default="Baldr is a lighting design and engineering studio in Tehran. We work with architects from the first sketch to the installation of each luminaire.")
+    contact_image = models.ImageField("عکس تماس", upload_to="studio/", blank=True, validators=[FileExtensionValidator(["webp"])])
+    about_image = models.ImageField("عکس معرفی", upload_to="studio/", blank=True, validators=[FileExtensionValidator(["webp"])])
+
+    class Meta:
+        verbose_name = verbose_name_plural = "اطلاعات تماس و دربارهٔ بالدر"
+        constraints = [models.CheckConstraint(condition=models.Q(pk=1), name="single_studio")]
+
+    def __str__(self):
+        return "بالدر"

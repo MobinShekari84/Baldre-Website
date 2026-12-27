@@ -37,6 +37,9 @@ def account(request):
                     return JsonResponse({}, status=400)
                 user = form.save(commit=False)
                 user.email = email
+                user.first_name = body.get("name", "").strip()
+                if len(user.first_name) > 80:
+                    return JsonResponse({}, status=400)
                 try:
                     with transaction.atomic():
                         user.save()
@@ -62,6 +65,7 @@ def account(request):
     user = request.user
     return JsonResponse({
         "csrf": get_token(request),
+        "name": user.get_full_name().strip() if user.is_authenticated else "",
         "email": user.get_username() if user.is_authenticated else "",
         "saved": list(user.saved_products.values("slug", "name_fa", "name_en")) if user.is_authenticated else [],
     })

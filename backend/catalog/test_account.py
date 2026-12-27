@@ -31,3 +31,9 @@ class AccountTests(TestCase):
     def test_csrf(self):
         self.assertEqual(self.client.post(self.url, {"action": "register", **self.credentials},
                                           content_type="application/json").status_code, 403)
+
+    def test_display_name(self):
+        registered = self.send("register", name="  نور  ", **self.credentials)
+        self.assertEqual(registered.json()["name"], "نور")
+        self.assertEqual(self.send("logout").json()["name"], "")
+        self.assertEqual(self.send("login", **self.credentials).json()["name"], "نور")

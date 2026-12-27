@@ -1,0 +1,66 @@
+.detail {width:min(92%,1580px);margin-inline:auto;padding-top:clamp(7rem,7vw,9rem)}
+.detail-lead {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:2vw;align-items:start}
+.detail-gallery {position:sticky;top:6rem;align-self:start}
+.detail-picture {aspect-ratio:1;max-height:calc(100svh - 10rem);background:#242424;overflow:hidden}
+.detail-picture img {height:100%;width:100%;object-fit:cover;filter:brightness(.85)}
+.detail-gallery figcaption,.detail-gallery figcaption div,.detail-actions,.detail-next,.detail-next a,.detail-fold a,.detail-finishes li {
+  display:flex;align-items:center;gap:.8rem;
+}
+.detail-gallery figcaption {justify-content:space-between;font-size:.81rem;min-height:3.3rem;color:#535353}
+.detail-gallery button {width:2.5rem;min-height:2.75rem;display:grid;place-items:center;cursor:pointer;color:#151515}
+.detail-gallery button:hover,.detail a:hover,.detail summary:hover {color:#e40521}
+.detail-copy {width:min(100%,31rem);margin-inline:auto;padding-block:clamp(1.5rem,5vw,7rem);overflow-wrap:anywhere}
+.detail-copy nav {color:#686868;font-size:.83rem;margin-bottom:clamp(1.75rem,4vw,4rem)}
+.detail h1 {font-size:clamp(1.8rem,2.4vw,2.75rem);font-weight:500;line-height:1.26;letter-spacing:-.02em;text-wrap:balance}
+.detail-location {margin-top:.75rem;color:#535353}
+.detail-intro {margin:1.5rem 0 2.2rem;font-size:clamp(1.05rem,1.15vw,1.22rem);line-height:1.65;text-wrap:pretty}
+[dir=rtl] .detail h1 {letter-spacing:normal;line-height:1.45}
+[dir=rtl] .detail-intro {line-height:1.95}
+.detail-actions {flex-wrap:wrap;justify-content:space-between;margin-bottom:1.25rem}
+.detail-actions button span,.detail-actions summary {font-size:.9rem}
+.detail-actions summary {text-decoration:underline;text-underline-offset:.35em}
+.detail-actions details {flex-basis:100%}
+.detail summary {list-style:none;cursor:pointer}
+.detail summary::-webkit-details-marker {display:none}
+.detail-fold {border-top:1px solid #ccc}
+.detail-fold:last-child {border-bottom:1px solid #ccc}
+.detail-fold summary {display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.65rem;font-size:1rem}
+.detail-fold[open] summary svg {transform:rotate(45deg)}
+.detail-fold > div {padding-bottom:1.5rem}
+.detail details p {font-size:1rem;line-height:1.85;margin-top:.85rem;color:#454545;white-space:pre-line}
+.detail dl > div {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;padding-block:.75rem;border-bottom:1px solid #eee;font-size:.925rem;line-height:1.6}
+.detail dt {color:#666}
+.detail dd {text-align:end}
+.detail-fold a {justify-content:space-between;font-size:.95rem;min-height:3rem;padding-block:.6rem}
+.detail-fold a svg {flex-shrink:0}
+.detail-finishes li {font-size:.85rem;margin-top:1rem}
+.detail-finishes i {width:1rem;height:1rem;border:1px solid #0002;flex-shrink:0}
+.detail-finishes bdi {margin-inline-start:auto}
+.detail-next {justify-content:space-between;margin-block:clamp(3rem,7vw,8rem);font-size:.95rem}
+.detail-empty {min-height:70svh;display:grid;place-content:center;text-align:center;gap:1rem}
+.detail-empty a {text-decoration:underline}
+@media(max-width:900px){
+  .detail {width:90%;padding-top:6rem}
+  .detail-lead {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .detail-gallery {position:static}
+  .detail-picture {max-height:65svh;aspect-ratio: 1.12;width:100%}
+  .detail-copy {width:100%;padding-block:.5rem}
+  .detail-copy nav {margin-bottom:1rem}
+  .detail-intro {margin:1rem 0 1.6rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .detail-picture img,.detail-copy {animation:detail-appear .32s ease-out}
+  .detail summary svg {transition:transform .22s}
+  .detail :is(summary,button,a) {transition:color .18s}
+  @keyframes detail-appear {from {opacity:0;transform:translateY(6px)}to {opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .detail details::details-content {
+    interpolate-size:allow-keywords;
+    overflow:clip;
+    block-size:0;
+    opacity:0;
+    transition:block-size .32s cubic-bezier(.25,.7,.3,1),opacity .24s,content-visibility .32s allow-discrete;
+  }
+  .detail details[open]::details-content {block-size:auto;opacity:1}
+}

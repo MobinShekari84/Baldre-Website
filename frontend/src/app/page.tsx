@@ -1,99 +1,19 @@
 'use client';
-import {MemberButton} from '@/app/member';
 
-import {Search, Sun, Moon} from 'lucide-react';
-import React, { useState, useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import {useEffect, useState} from 'react';
 import Link from 'next/link';
-import './editorial-home.css';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowUpLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  X,
-  ChevronDown,
-  Menu,
-  Play,
-  Square,
-} from 'lucide-react';
-import {
-  Lang,
-  HomepagePayload,
-  HomepageSectionContent,
-  BaldrProduct,
-  FALLBACK_HOMEPAGE_DATA,
-  UI_TEXT,
-} from '@/data/baldrData';
+import {Sun, Moon, ArrowUpLeft, ArrowUpRight, Play, Square, Download} from 'lucide-react';
+import type {HomepageSectionContent} from '@/data/baldrData';
+import {categoryCovers} from './product-menu';
+import {SiteFrame, useBaldrSite} from './site-frame';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
-
-const categoryCovers: Record<string, string> = {
-  pendant: '/images/baldr-prod-pendant-studio.webp',
-  magnetic: '/images/baldr-prod-systems-studio.webp',
-  sculptural: '/images/baldr-prod-table-studio.webp',
-  'wall-floor': '/images/baldr-prod-floor-studio.webp',
-  outdoor: '/images/baldr-prod-outdoor-studio.webp',
-};
-
-
-export default function BaldrFoscariniEditorialHomePage() {
-  const pathname = usePathname();
-  const lang: Lang = pathname?.startsWith('/en') ? 'en' : 'fa';
-  const isFa = lang === 'fa';
-  const dir = isFa ? 'rtl' : 'ltr';
-  const t = UI_TEXT[lang];
-
-  const [hasPassedHero, setHasPassedHero] = useState(false);
-
-  // Mega menu and mobile drawer states
-  const [panel,setPanel] = useState('');
+export default function BaldrHome() {
+  const site = useBaldrSite();
+  const {data, isFa, lang, home, hero, shortNames, lightingTypes, productsBase, aboutHref, projectsHref} = site;
   const [night,setNight] = useState(false);
-  const toggle = (id:string) => setPanel(current=>current===id?'':id);
-  useEffect(()=>{
-    const root=home.current;
-    if(!root) return;
-    const dismiss=(e:PointerEvent)=>{if(!(e.target as Element).closest('header')) setPanel('')};
-    const closeMenus = () => {
-      setPanel('');
-      setIsMobileMenuOpen(false);
-    };
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMenus(); };
-    const desktop = window.matchMedia('(min-width: 1024px)');
-    desktop.addEventListener('change', closeMenus);
-    window.addEventListener('pageshow', closeMenus);
-    window.addEventListener('popstate', closeMenus);
-    document.addEventListener('pointerdown',dismiss);
-    document.addEventListener('keydown',escape);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('keydown', escape);
-      desktop.removeEventListener('change', closeMenus);
-      window.removeEventListener('pageshow', closeMenus);
-      window.removeEventListener('popstate', closeMenus);
-    };
-  },[]);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
-
-  const home = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
-  const [headerHidden, setHeaderHidden] = useState(false);
   const [playFilm, setPlayFilm] = useState(false);
-
-  // Product modal state
-  const [activeProductModal, setActiveProductModal] = useState<BaldrProduct | null>(null);
-  const [modalTab, setModalTab] = useState<'identity' | 'electrical'>('identity');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Homepage data from backend with instant fallback
-  const [data, setData] = useState<HomepagePayload>(FALLBACK_HOMEPAGE_DATA);
-
   const [previewSlug, setPreviewSlug] = useState('pendant');
   const preview = data.categories.find(category => category.slug === previewSlug) ?? data.categories[0];
-  const shortNames: Record<string, string> = isFa
-    ? { pendant: 'آویز', magnetic: 'سقفی و ریلی', sculptural: 'رومیزی', 'wall-floor': 'دیواری و ایستاده', outdoor: 'فضای باز' }
-    : { pendant: 'Pendant', magnetic: 'Ceiling & track', sculptural: 'Table', 'wall-floor': 'Wall & floor', outdoor: 'Outdoor' };
-
   const sections = data.sections ?? {};
   const studioImages = sections.studio?.images?.length
     ? [...sections.studio.images]
@@ -124,36 +44,6 @@ export default function BaldrFoscariniEditorialHomePage() {
   const ActionArrow = isFa ? ArrowUpLeft : ArrowUpRight;
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-  }, [lang, dir]);
-
-  useEffect(() => {
-    const heroSection = hero.current;
-    if (!heroSection) return;
-
-    let lastY = window.scrollY;
-    const updateHeaderTheme = () => {
-      setHasPassedHero(heroSection.getBoundingClientRect().bottom <= 0);
-    };
-    const handleScroll = () => {
-      const y = Math.max(0, window.scrollY);
-      updateHeaderTheme();
-      if (Math.abs(y - lastY) < 6 && y > 30) return;
-      if (y > lastY) setPanel('');
-      setHeaderHidden(y > 80 && y > lastY);
-      lastY = y;
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', updateHeaderTheme);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', updateHeaderTheme);
-    };
-  }, []);
-
-  useEffect(() => {
     if (!home.current || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -166,223 +56,8 @@ export default function BaldrFoscariniEditorialHomePage() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    let mounted = true;
-    fetch(`${API_BASE}/homepage/`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Offline');
-        return res.json();
-      })
-      .then((payload: HomepagePayload) => {
-        if (mounted && payload) {
-          setData(payload.products?.length ? payload : {
-            ...FALLBACK_HOMEPAGE_DATA,
-            sections: payload.sections,
-          });
-        }
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const triggerToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
-
-  const productsBase = isFa ? '/products' : '/en/products';
-  const projectsHref = isFa ? '/projects' : '/en/projects';
-  const professionalsHref = isFa ? '/professionals' : '/en/professionals';
-  const aboutHref = isFa ? '/about' : '/en/about';
-  const contactHref = isFa ? '/contact' : '/en/contact';
-
-  const navigation = [
-    {href: productsBase, label: isFa ? 'محصولات' : 'Products'},
-    {href: projectsHref, label: isFa ? 'پروژه‌ها' : 'Projects'},
-    {href: professionalsHref, label: isFa ? 'معماران و متخصصان' : 'Architects & Professionals'},
-    {href: contactHref, label: isFa ? 'ارتباط با ما' : 'Contact us'},
-  ];
-
-  const findProductBySku = (sku: string): BaldrProduct | undefined => {
-    return data.products.find((p) => p.sku === sku);
-  };
-
   return (
-    <div ref={home} dir={dir} className="editorial-home min-h-screen bg-white text-[#141416] font-farsi selection:bg-[#141416] selection:text-[#FFFFFF]">
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 start-6 z-50 flex items-center gap-3 bg-[#141416] text-white px-5 py-3.5 rounded-none border border-white/10 text-xs shadow-xl"
-          >
-            <CheckCircle2 className="w-4 h-4 text-[#E40521] shrink-0" />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <header
-        data-over-hero={!hasPassedHero}
-        data-panel-open={Boolean(panel)}
-        onFocusCapture={() => setHeaderHidden(false)}
-        onClickCapture={event => {
-          if ((event.target as Element).closest('a')) {
-            setPanel('');
-            setIsMobileMenuOpen(false);
-          }
-        }}
-        data-hidden={headerHidden && !isMobileMenuOpen && !panel}
-        className={`fixed top-0 inset-x-0 z-40 w-full transition-all duration-300 ${
-          hasPassedHero
-            ? 'bg-white border-b border-black/10 text-[#141416]'
-            : 'bg-transparent text-white'
-        }`}
-      >
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 h-20 flex items-center justify-between gap-2 sm:gap-6">
-          {/* Brand Logo */}
-          <Link href={isFa ? '/' : '/en'} className="flex items-center group shrink-0 cursor-pointer">
-            <img
-              src="/images/baldr-logo-red.webp"
-              alt="Baldr Lighting"
-              className="h-7 sm:h-8 w-auto object-contain"
-            />
-          </Link>
-
-          <nav aria-label={isFa ? 'منوی اصلی' : 'Main navigation'} className="home-links hidden lg:flex">
-            {navigation.map(({href,label}) => href === productsBase ? (
-              <button key={href} type="button" aria-expanded={panel==='products'}
-                onClick={()=>toggle('products')} className="inline-flex items-center gap-1 cursor-pointer">
-                {label}<ChevronDown size={14} className={panel==='products'?'rotate-180':''}/>
-              </button>
-            ) : <Link key={href} href={href}>{label}</Link>)}
-          </nav>
-          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-            {/* Minimal Language Switcher */}
-            <div dir="ltr" className="flex items-center gap-2 text-xs font-medium">
-              <Link
-                href="/"
-                className={`transition-colors cursor-pointer ${
-                  isFa
-                    ? 'font-bold text-[#E40521]'
-                    : hasPassedHero
-                    ? 'text-[#666666] hover:text-[#141416]'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                Fa
-              </Link>
-              <span className={`text-[10px] ${hasPassedHero ? 'text-[#CCCCCC]' : 'text-white/30'}`}>|</span>
-              <Link
-                href="/en"
-                className={`transition-colors cursor-pointer ${
-                  !isFa
-                    ? 'font-bold text-[#E40521]'
-                    : hasPassedHero
-                    ? 'text-[#666666] hover:text-[#141416]'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                En
-              </Link>
-            </div>
-
-            <button type="button" aria-label={isFa?'جست‌وجو':'Search'} aria-expanded={panel==='search'}
-              onClick={()=>toggle('search')} className="hover:text-[#e40521] cursor-pointer"><Search size={20}/></button>
-            <MemberButton/>
-            {/* Mobile Menu Icon */}
-            <button
-              type="button"
-              onClick={() => {setPanel('');setIsMobileMenuOpen(!isMobileMenuOpen)}}
-              className="lg:hidden p-1.5 cursor-pointer opacity-80 hover:opacity-100 transition-opacity"
-              aria-expanded={isMobileMenuOpen}
-              aria-label={isFa ? 'باز کردن منو' : 'Open menu'}
-            >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {panel && <div className="baldr-panel">
-          <button className="absolute end-6 top-5" aria-label={isFa?'بستن':'Close'} onClick={()=>setPanel('')}><X size={20}/></button>
-          {panel==='search' ? <form action={productsBase} className="flex max-w-xl mx-auto border-b py-3 gap-3">
-            <input autoFocus required name="q" type="search" className="flex-1 min-w-0 outline-none" placeholder={isFa?'نام یا کد چراغ':'Product name or SKU'} aria-label={isFa?'جست‌وجوی محصول':'Search products'}/>
-            <button aria-label={isFa?'جست‌وجو':'Search'}><Search size={20}/></button>
-          </form> : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
-              <Link href={productsBase}>{isFa?'همهٔ محصولات':'All products'} <ActionArrow/></Link>
-              {data.categories.map(c=><Link key={c.slug} href={productsBase+'?category='+c.slug}>
-                <img alt="" src={categoryCovers[c.slug] ?? c.image_url} width="88" height="60" className="object-cover h-15"/>
-                {isFa?c.name_fa:c.name_en}
-              </Link>)}
-          </div>}
-        </div>}
-
-        {/* Mobile Fullscreen Visual Drawer */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, x: isFa ? 100 : -100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: isFa ? 100 : -100 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-50 bg-[#0F0F10] text-white flex flex-col overflow-y-auto lg:hidden"
-            >
-              <div className="px-6 h-20 flex items-center justify-between border-b border-white/10 shrink-0">
-                <img src="/images/baldr-logo-red.webp" alt="Baldr" className="h-7 w-auto" />
-                <button
-                  type="button"
-                  aria-label={isFa ? 'بستن منو' : 'Close menu'}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 text-white/70 hover:text-white"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="p-6 flex flex-col gap-4">
-                <nav aria-label={isFa ? 'منوی اصلی' : 'Main navigation'}>
-                  {navigation.map(({href,label})=>(
-                    <Link key={href} href={href} className="py-5 text-xl border-b border-white/20 flex items-center justify-between">
-                      {label}<ActionArrow size={20} className="text-[#e40521]"/>
-                    </Link>
-                  ))}
-                </nav>
-                <div className="pt-6 mt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-[#888888]">{isFa ? 'تغییر زبان:' : 'Language:'}</span>
-                  <div dir="ltr" className="flex items-center gap-3 font-semibold">
-                    <Link
-                      href="/"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={isFa ? 'text-[#E40521]' : 'text-white/60'}
-                    >
-                      فارسی
-                    </Link>
-                    <span className="text-white/30">|</span>
-                    <Link
-                      href="/en"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={!isFa ? 'text-[#E40521]' : 'text-white/60'}
-                    >
-                      English
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      {/* =====================================================================
-          SPREAD 0: CINEMATIC ARCHITECTURAL HERO
-          - Full viewport architectural scene with 1080p ambient video loop
-          - Pure typographic quiet manifesto in the corner + single red arrow link
-         ===================================================================== */}
+    <SiteFrame site={site}>
       <section ref={hero} className="editorial-hero relative w-full overflow-hidden bg-black">
         <img src={sections.hero?.images?.[0] ?? "/images/hero-architectural-lighting.webp"} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         {playFilm && <video src="/videos/baldr-screen-loop.mp4" autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
@@ -581,12 +256,12 @@ export default function BaldrFoscariniEditorialHomePage() {
         <div className="type-gallery">
           <nav className="typology-index" aria-label={isFa ? 'نوع چراغ' : 'Lighting by type'}>
             <h2 className="spread-label" lang="en">LIGHTING BY TYPE</h2>
-            {data.categories.map(category => (
-              <Link key={category.slug} href={`${productsBase}?category=${category.slug}`}
+            {lightingTypes.map(category => (
+              <Link key={category.slug} href={category.href}
                 data-active={preview.slug === category.slug}
                 onMouseEnter={() => setPreviewSlug(category.slug)} onFocus={() => setPreviewSlug(category.slug)}>
                 <span className="type-marker" aria-hidden="true">{'\\'}</span>
-                {shortNames[category.slug] ?? (isFa ? category.name_fa : category.name_en)}
+                {category.label}
               </Link>
             ))}
           </nav>
@@ -598,73 +273,6 @@ export default function BaldrFoscariniEditorialHomePage() {
           </Link>
         </div>
       </section>}
-
-      {/* =====================================================================
-          QUIET MINIMALIST FOOTER
-          - Clean 3-column layout
-          - Red Baldr mark + copyright + subtle contact lines
-         ===================================================================== */}
-      <footer className="py-16 sm:py-20 bg-[#141416] text-white/80 border-t border-white/10 text-xs font-light">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-            {/* Col 1: Brand Info (5 cols) */}
-            <div className="md:col-span-5">
-              <img
-                src="/images/baldr-logo-red.webp"
-                alt="Baldr Lighting"
-                className="h-7 w-auto object-contain mb-4"
-              />
-              <p className="text-white/60 leading-relaxed max-w-sm text-justify">
-                {isFa
-                  ? 'استودیو طراحی و مهندسی روشنایی معماری بالدر — تهران. خلق تندیس‌های نوری پایدار و بدون خیرگی برای پروژه‌های شاخص معاصر.'
-                  : 'Baldr Architectural Lighting Studio — Tehran. Crafting timeless glare-free sculptural luminaires for visionary contemporary architecture.'}
-              </p>
-              <div className="mt-4 text-[11px] text-[#888888] font-mono">
-                {isFa ? 'شعار رسمی: جایی که نور زندگی می‌کند' : 'Official Motto: Where Light Lives'}
-              </div>
-            </div>
-
-            {/* Col 2: Navigation (3 cols) */}
-            <div className="md:col-span-3">
-              <span className="block text-xs uppercase tracking-widest text-white font-medium mb-4">
-                {isFa ? 'ناوبری' : 'Navigation'}
-              </span>
-              <ul className="space-y-2 text-white/70">
-                <li><Link href={productsBase} className="hover:text-[#E40521] transition-colors">{isFa ? 'محصولات و کالکشن‌ها' : 'Products'}</Link></li>
-                <li><Link href={projectsHref} className="hover:text-[#E40521] transition-colors">{isFa ? 'پروژه‌های معماری' : 'Projects'}</Link></li>
-                <li><Link href={aboutHref} className="hover:text-[#E40521] transition-colors">{isFa ? 'فلسفه و جهان بالدر' : 'About & Philosophy'}</Link></li>
-                <li><Link href={professionalsHref} className="hover:text-[#E40521] transition-colors">{isFa ? 'معماران و مدارک CAD' : 'For Professionals'}</Link></li>
-                <li><Link href={contactHref} className="hover:text-[#E40521] transition-colors">{isFa ? 'شوروم و ارتباط' : 'Contact & Showroom'}</Link></li>
-              </ul>
-            </div>
-
-            {/* Col 3: Contact & Atelier (4 cols) */}
-            <div className="md:col-span-4">
-              <span className="block text-xs uppercase tracking-widest text-white font-medium mb-4">
-                {isFa ? 'شوروم و دفتر مرکزی' : 'Showroom & Studio'}
-              </span>
-              <address className="not-italic space-y-2 text-white/70">
-                <p>{isFa ? 'تهران، الهیه، خیابان فرشته، پلاک ۱۴۲' : 'No. 142, Fereshteh St., Elahiyeh, Tehran'}</p>
-                <p dir="ltr" className="text-start font-mono">+98 (21) 2620 4800</p>
-                <p className="font-mono">info@baldr.ir</p>
-                <p className="text-[#888888] text-[11px] pt-2">
-                  {isFa ? 'ساعات کاری: شنبه تا چهارشنبه ۹:۰۰ الی ۱۸:۰۰' : 'Saturday to Wednesday: 09:00 — 18:00'}
-                </p>
-              </address>
-            </div>
-          </div>
-
-          {/* Bottom Copyright & Language Switch */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-white/50">
-            <span>© ۲۰۲۶ {isFa ? 'استودیو روشنایی بالدر. تمامی حقوق محفوظ است.' : 'Baldr Architectural Lighting Studio. All rights reserved.'}</span>
-            <div dir="ltr" className="flex items-center gap-3">
-              <Link href="/" className={isFa ? 'text-[#E40521] font-bold' : 'hover:text-white'}>فارسی</Link>
-              <span>|</span>
-              <Link href="/en" className={!isFa ? 'text-[#E40521] font-bold' : 'hover:text-white'}>English</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </SiteFrame>
   );
 }

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection
+from .models import Category, Product, ArchitecturalProject, NewsHighlight, ConsultationInquiry, HomepageSection, Studio
 
 
 class HomepageSectionSerializer(serializers.ModelSerializer):
@@ -28,6 +28,18 @@ class CategorySerializer(serializers.ModelSerializer):
         ]
 
 
+def catalog_images(item, request, original):
+    def url(field):
+        return request.build_absolute_uri(field.url) if request else field.url
+
+    gallery = item.gallery_images if isinstance(item.gallery_images, list) else []
+    gallery = [path for path in gallery if isinstance(path, str)]
+    if not item.cover and not item.alternate:
+        return original, gallery
+    cover = url(item.cover) if item.cover else original
+    return cover, [cover] + ([url(item.alternate)] if item.alternate else []) + gallery
+
+
 class ProductSerializer(serializers.ModelSerializer):
     category_slug = serializers.CharField(source='category.slug', read_only=True)
     category_name_fa = serializers.CharField(source='category.name_fa', read_only=True)
@@ -41,7 +53,7 @@ class ProductSerializer(serializers.ModelSerializer):
         """
         dims = instance.dimensions if isinstance(instance.dimensions, dict) else {}
         downloads = instance.professional_downloads if isinstance(instance.professional_downloads, dict) else {}
-        gallery = instance.gallery_images if isinstance(instance.gallery_images, list) and instance.gallery_images else [instance.hero_image_url]
+        hero, gallery = catalog_images(instance, self.context.get("request"), instance.hero_image_url)
         mats_en = instance.materials_en if isinstance(instance.materials_en, list) and instance.materials_en else ["Brushed Brass", "Anodized Aluminum"]
         mats_fa = instance.materials_fa if isinstance(instance.materials_fa, list) and instance.materials_fa else ["برنج برس‌خورده", "آلومینیوم آنودایز"]
         variants_list = instance.variants if isinstance(instance.variants, list) and instance.variants else [
@@ -52,7 +64,7 @@ class ProductSerializer(serializers.ModelSerializer):
                 "finish_color_fa": instance.finish_color_fa or "استاندارد",
                 "finish_color_en": instance.finish_color_en or "Standard",
                 "hex": "#C5A059",
-                "hero_image_url": instance.hero_image_url,
+                "hero_image_url": hero,
             }
         ]
 
@@ -114,8 +126,8 @@ class ProductSerializer(serializers.ModelSerializer):
                 "energy_class": instance.energy_class or "A++",
             },
             "media": {
-                "hero_image_url": instance.hero_image_url or "/images/baldr-prod-pendant-studio.webp",
-                "gallery_images": gallery,
+                "hero_image_url": hero or "/images/baldr-prod-pendant-studio.webp",
+                "gallery_images": gallery or [hero],
                 "dimension_diagram_url": instance.dimension_diagram_url or "/diagrams/linear-01.svg",
             },
             "professional_downloads": {
@@ -136,7 +148,13 @@ class ProductSerializer(serializers.ModelSerializer):
 class ArchitecturalProjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = ArchitecturalProject
-        fields = '__all__'
+        exclude = ("cover", "alternate")
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["image_url"], data["gallery_images"] = catalog_images(
+            instance, self.context.get("request"), instance.image_url)
+        return data
 
 
 class NewsHighlightSerializer(serializers.ModelSerializer):
@@ -146,6 +164,23 @@ class NewsHighlightSerializer(serializers.ModelSerializer):
 
 
 class ConsultationInquirySerializer(serializers.ModelSerializer):
+    message = serializers.CharField(max_length=4000)
+
+    def validate_phone_or_email(self, value):
+        import re
+        if "@" in value:
+            return serializers.EmailField().run_validation(value)
+        if not re.fullmatch(r"\+?[\d ()-]+", value) or not 7 <= len(re.sub(r"\D", "", value)) <= 15:
+            raise serializers.ValidationError("Invalid phone or email")
+        return value
+
     class Meta:
         model = ConsultationInquiry
         fields = ['id', 'full_name', 'company_or_studio', 'phone_or_email', 'project_type', 'message', 'created_at']
+
+
+class StudioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Studio
+        fields = ("email", "phone", "address_fa", "address_en", "hours_fa", "hours_en",
+                  "about_fa", "about_en", "contact_image", "about_image")

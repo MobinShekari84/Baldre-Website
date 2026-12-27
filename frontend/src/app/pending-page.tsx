@@ -26,7 +26,7 @@ export default function PendingPage() {
   }, [lang, dir]);
 
   return (
-    <main lang={lang} dir={dir} className="grid min-h-svh place-content-center gap-4 p-6 text-center">
+    <main lang={lang} dir={dir} className={`grid min-h-svh place-content-center gap-4 p-6 text-center ${section === "professionals" ? "professionals-intro" : ""}`}>
       <h1 className="text-xl">{labels[section]?.[en ? 1 : 0]}</h1>
       <p>{en ? 'This page is being redesigned.' : 'این صفحه در حال بازطراحی است.'}</p>
       <Link className="underline underline-offset-4" href={en ? '/en' : '/'}>

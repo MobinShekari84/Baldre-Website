@@ -1,0 +1,19 @@
+.studio-page {padding-bottom:clamp(4rem,9vw,10rem)}
+.studio-page .studio-label {color:#666;font-size:.85rem;margin-bottom:2rem}
+.studio-page .detail-intro {white-space:pre-line}
+.studio-page address {margin-block:2rem 3rem;display:grid;justify-items:start;gap:.45rem;font-style:normal;font-size:1.1rem}
+.studio-page .detail-copy > a,.studio-page form button {display:flex;align-items:center;gap:.8rem;cursor:pointer;min-height:3.5rem}
+.studio-page .detail-copy > a {border-top:1px solid #ccc}
+.studio-page form {display:grid;gap:1.1rem;padding-top:1rem}
+.studio-page label {font-size:.875rem;color:#666}
+.studio-page :is(input,textarea) {width:100%;display:block;resize:vertical;padding:.55rem 0;border-bottom:1px solid #bbb;background:transparent;color:#151515;font-size:1rem}
+.studio-page :is(input,textarea):focus {outline:0;border-color:#161616}
+.studio-page button {justify-self:start}
+.studio-page button:is(:hover,:focus-visible),.studio-page [data-error=true] {color:#bf001b}
+.studio-page button:disabled {opacity:.55}
+.studio-page [role=status]:empty {display:none}
+@media(prefers-reduced-motion:no-preference) {
+  .studio-page :is(a,button) svg,.studio-page :is(input,textarea) {transition:translate .24s,border-color .24s}
+  .studio-page :is(a,button):hover svg {translate:0 -3px}
+  .studio-page [role=status] {animation:detail-appear .24s ease-out}
+}

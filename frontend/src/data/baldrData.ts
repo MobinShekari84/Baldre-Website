@@ -151,6 +151,7 @@ export interface HomepageSectionContent {
 }
 
 export interface HomepagePayload {
+  studio?: typeof import("@/app/studio-data").studioDefaults;
   brand: {
     name_en: string;
     name_fa: string;
