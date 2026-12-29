@@ -131,29 +131,34 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
 }
 
 #manifesto {position:relative}
-#manifesto::after {
-  content:""; position:absolute; left:var(--line-x); top:var(--line-y);
-  height:var(--line-height,0); width:1px; background:#777; z-index:1; pointer-events:none;
-}
 .studio-gallery {direction:ltr}
 .studio-gallery img {display:block;border:0}
 .product-spread {overflow:hidden}
 .product-spread .scene-copy {padding-bottom:max(7rem,10svh)}
-.product-spread .night-image {opacity:0}
-.product-spread[data-night=true] .night-image {opacity:1}
-.product-spread[data-night=true]:not(:has(.night-image)) picture img {
-  filter:brightness(.46) saturate(.72) contrast(1.2);
+.day-track {--dusk:0}
+.product-spread .night-image {opacity:var(--dusk)}
+.product-spread:not(:has(.night-image)) picture img {
+  filter:brightness(calc(1 - .54 * var(--dusk))) saturate(calc(1 - .28 * var(--dusk))) contrast(calc(1 + .2 * var(--dusk)));
 }
-.light-controls {
+.dusk-rail {
   position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
-  display:flex;background:#1115;backdrop-filter:blur(10px);
+  display:flex;direction:ltr;align-items:center;justify-content:space-between;width:min(24rem,86vw);height:3.5rem;border-radius:999px;
+  background:rgb(255 255 255 / 13%);backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 0 1px #ffffff20;
 }
-.light-controls button {display:grid;place-items:center;width:clamp(5rem,10vw,9rem);height:46px;color:white}
-.light-controls button[aria-pressed=true] {background:#ffffff30;box-shadow:inset 0 -2px white}
+.dusk-rail::before {
+  content:"";position:absolute;top:22%;bottom:22%;width:1px;
+  left:calc(3rem + (100% - 6rem) * var(--dusk));
+  background:white;pointer-events:none;
+}
+.dusk-rail > button {
+  display:grid;place-items:center;flex:0 0 3rem;height:3rem;padding:0;
+  appearance:none;background:transparent;border:0;box-shadow:none;color:white;
+}
+.dusk-rail > button:focus-visible {outline:1px solid white;outline-offset:-6px;border-radius:50%}
+.dusk-rail svg {width:15px;height:15px;fill:currentColor}
 @media(prefers-reduced-motion:no-preference) {
-  .product-spread img {transition:opacity .8s,filter .8s,transform 1.4s ease}
-  .product-spread[data-night=true] img {transform:scale(1.025)}
-  .light-controls button {transition:background .3s}
+  .product-spread img {transform:scale(calc(1 + .025 * var(--dusk)))}
 }
 #manifesto .studio-gallery {align-self:end}
 #manifesto .studio-gallery a:first-child {align-self:end}
@@ -259,7 +264,7 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
   opacity: 0;
 }
 .product-menu a:is(:hover, :focus-visible)::before {width: .8em; opacity: 1}
-.home-tools button,.light-controls button,.member-dialog button {cursor:pointer}
+.home-tools button,.dusk-rail button,.member-dialog button {cursor:pointer}
 .member-name {max-width:7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem}
 .header-search {position:relative;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid currentColor;width:100%;height:2.25rem}
 .header-search input {width:100%;min-width:0;background:transparent;color:inherit;outline:none;font-size:.925rem}
@@ -322,4 +327,58 @@ html:has(.member-dialog[open]) {overflow:hidden}
     .member-dialog[open],.member-dialog[open]::backdrop {opacity:0}
     .member-dialog[open] {transform:translateY(-9px)}
   }
+}
+
+.hero-actions a,.hero-actions a:hover {background:#df241e;border:0;border-radius:99px;color:white;font-weight:600;padding:.75rem 1.65rem}
+.hero-actions a:hover {background:#b91b17}
+.film-control {position:absolute;left:7vw;bottom:5svh;display:flex;align-items:center;gap:.7rem;min-height:45px;cursor:pointer;color:white}
+.film-control svg {border:1px solid currentColor;width:2.4rem;height:2.4rem;padding:.7rem;border-radius:50%}
+#manifesto,#projects-spread {padding:1vw 0}
+#manifesto .spread-inner,#projects-spread .spread-inner {padding-inline:3vw}
+#manifesto .studio-gallery {align-self:stretch}
+#manifesto .studio-gallery a:first-child {align-self:stretch}
+#manifesto .studio-gallery img,.project-pair img {width:100%;height:100%;object-fit:cover}
+.project-pair {display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(1rem,6vw,7rem);direction:ltr}
+:is(#manifesto,#projects-spread) .self-center {padding-inline:3vw}
+:is(#manifesto,#projects-spread) .self-center a {display:flex;flex-direction:column-reverse}
+:is(#manifesto,#projects-spread) .self-center p {text-align:start}
+.day-track {height:185svh}
+.day-track .product-spread {position:sticky;top:0;min-height:100svh}
+.room-page {padding:7rem 4vw 4rem}
+.room-picker {display:grid;grid-template-columns:31% 1fr;align-items:center;gap:3vw}
+.room-picker h1,.room-advice {font-size:1rem}
+.room-picker h1 {margin-bottom:1.75rem}
+.room-picker button {display:block;cursor:pointer;font-size:clamp(1.4rem,2.4vw,3rem);line-height:1.55;color:#777}
+.room-picker button[aria-pressed=true] {color:#df241e}
+.room-advice,.room-projects {display:inline-block;margin-top:2rem;border-bottom:1px solid}
+.room-view {position:relative;display:grid;align-items:end;min-height:78svh;overflow:hidden;background:#191919}
+.room-view img {position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:0;transform:scale(1.035)}
+.room-view img[data-visible=true] {opacity:1;transform:none}
+.room-view span {position:relative;color:white;background:linear-gradient(transparent,#000a);padding:4rem 2rem 2rem}
+.room-projects {font-size:clamp(1.3rem,3vw,3rem)}
+@media(prefers-reduced-motion:no-preference){
+ .room-view img {transition:opacity .55s,transform .9s}
+ .room-picker button,.film-control svg {transition:color .25s,transform .25s}
+ .film-control:hover svg {transform:scale(1.1)}
+}
+@media(prefers-reduced-motion:reduce){.day-track{height:auto}}
+@media(max-width:767px),(orientation:portrait){
+ .hero-copy {margin-bottom:7rem;max-width:86vw}
+ .film-control {bottom:2rem}
+ #manifesto,#projects-spread {padding-block:2rem}
+ :is(#manifesto,#projects-spread) .photo-spread-grid {grid-template-columns:1fr;grid-template-rows:auto auto}
+ :is(#manifesto,#projects-spread) .photo-spread-grid > * {grid-column:1;grid-row:auto}
+ #manifesto .studio-gallery,.project-pair {min-height:56svh}
+ .room-picker {grid-template-columns:1fr}
+ .room-picker button {display:inline-block;font-size:1.08rem;min-height:44px;margin-inline-end:1.25rem}
+ .room-picker h1 {margin-bottom:.75rem}
+ .room-advice {display:block;width:fit-content;margin-block:1rem}
+ .room-view {min-height:52svh}
+}
+@media(min-width:768px) and (orientation:landscape){
+ #manifesto .photo-spread-grid,#projects-spread .photo-spread-grid {direction:ltr}
+ [dir=rtl] :is(#manifesto,#projects-spread) .self-center {direction:rtl}
+}
+@media(min-width:768px) and (orientation:portrait){
+ #manifesto .studio-gallery,.project-pair {grid-column:1}
 }

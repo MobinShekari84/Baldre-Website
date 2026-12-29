@@ -68,7 +68,7 @@ export function HeaderSearch({data, fa, close, open, toggle}: Props) {
 
 type MenuProps = {
   open:boolean;
-  base:string;
+  base?:string;
   types: {href: string; label: string}[];
   fa: boolean;
   close: () => void;
@@ -76,14 +76,14 @@ type MenuProps = {
 
 export function ProductMenu({types, fa, close, open, base}: MenuProps) {
   return (
-    <nav inert={!open} id="product-menu" aria-label={fa ? 'محصولات' : 'Products'} className="product-menu"
+    <nav inert={!open} id={base?'product-menu':'world-menu'} aria-label={!base?(fa?'جهان بالدر':'Baldr World'):fa ? 'محصولات' : 'Products'} className="product-menu"
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       {types.map(({href, label}, index) => (
         <Link key={href} href={href} style={{transitionDelay: open ? `${index * 25}ms` : undefined}}>
           {label}
         </Link>
       ))}
-      <Link className="menu-collection" href={base}>{fa?'مجموعهٔ کامل':'Full collection'}</Link>
+      {base && <Link className="menu-collection" href={base}>{fa?'مجموعهٔ کامل':'Full collection'}</Link>}
     </nav>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useRef} from 'react';
 import Link from 'next/link';
 import {Sun, Moon, ArrowUpLeft, ArrowUpRight, Play, Square, Download} from 'lucide-react';
 import type {HomepageSectionContent} from '@/data/baldrData';
@@ -18,24 +18,51 @@ export default function BaldrHome() {
   const studioImages = sections.studio?.images?.length
     ? [...sections.studio.images]
     : ['/images/baldr-inspiration-magnet-system.webp'];
-  if(studioImages.length===1) studioImages.push(studioImages[0].includes('wall-arch')?'/images/baldr-prod-table-arch.webp':'/images/baldr-prod-wall-arch.webp');
-
+  const track=useRef<HTMLDivElement>(null);
+  const selectLight=(value:boolean)=>{
+    const el=track.current;
+    if(!el) return;
+    const distance=el.offsetHeight-(el.firstElementChild?.clientHeight??0);
+    if(distance<=0 || matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.style.setProperty('--dusk',value?'1':'0');
+      setNight(value);
+      return;
+    }
+    window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top+(value?distance:0),behavior:'smooth'});
+  };
   useEffect(()=>{
-    const studio=home.current?.querySelector<HTMLElement>('#manifesto');
-    const first=studio?.querySelector<HTMLElement>('.studio-gallery a');
-    const second=home.current?.querySelector<HTMLElement>('#projects-spread .spread-image');
-    if(!studio || !first || !second) return;
-    const position=()=>{
-      const a=first.getBoundingClientRect(), b=second.getBoundingClientRect(), box=studio.getBoundingClientRect();
-      studio.style.setProperty('--line-x',Math.max(1,a.left-box.left-1)+'px');
-      studio.style.setProperty('--line-y',a.bottom-box.top+12+'px');
-      studio.style.setProperty('--line-height',Math.max(0,b.top-a.bottom-24)+'px');
+    const el=track.current;
+    const scene=el?.firstElementChild;
+    if(!el || !scene) return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let frame=0;
+    let previous=-1;
+    const update=()=>{
+      frame=0;
+      const distance=el.offsetHeight-scene.clientHeight;
+      if(reduced.matches || distance<=0){previous=-1;return;}
+      const t=Math.min(1,Math.max(0,(-el.getBoundingClientRect().top/distance-.08)/.84));
+      if(t===previous) return;
+      const mix=t*t*(3-2*t);
+      el.style.setProperty('--dusk',String(mix));
+      if(previous<0 || (previous>=.5)!==(t>=.5)) setNight(t>=.5);
+      previous=t;
     };
-    const observer=new ResizeObserver(position);
-    [studio,first,second,second.parentElement!].forEach(el=>observer.observe(el));
-    position();
-    return ()=>observer.disconnect();
-  },[data,lang]);
+    const schedule=()=>{if(!frame) frame=requestAnimationFrame(update)};
+    const observer=new ResizeObserver(schedule);
+    observer.observe(el);
+    observer.observe(scene);
+    observer.observe(document.body);
+    reduced.addEventListener('change',schedule);
+    window.addEventListener('scroll',schedule,{passive:true});
+    update();
+    return ()=>{
+      observer.disconnect();
+      reduced.removeEventListener('change',schedule);
+      window.removeEventListener('scroll',schedule);
+      cancelAnimationFrame(frame);
+    };
+  },[]);
   const localizedCopy = (section: HomepageSectionContent | undefined, field: 'title' | 'body', fa = '', en = '') =>
     section?.[`${field}_${lang}`]?.trim() || (isFa ? fa : en);
   const craftBody = localizedCopy(sections.craft, 'body');
@@ -68,15 +95,16 @@ export default function BaldrHome() {
             'چراغ‌هایی برای روشن کردن خانه، از میز غذاخوری تا گوشهٔ مطالعه.',
             'Lighting for everyday spaces, from the dining table to a reading corner.')}</p>
           <div className="hero-actions">
-            <Link href={productsBase}>
-              {isFa ? 'مشاهدهٔ محصولات' : 'Explore products'} <ActionArrow size={18}/>
+            <Link href={isFa?'/inspiration':'/en/inspiration'}>
+              {isFa ? 'الهام گرفتن' : 'Get inspired'}
             </Link>
-            <button type="button" onClick={()=>setPlayFilm(!playFilm)}>
+
+          </div>
+        </div>
+        <button className="film-control" aria-pressed={playFilm} type="button" onClick={()=>setPlayFilm(!playFilm)}>
               {playFilm ? <Square size={14} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}
               {playFilm ? (isFa ? 'توقف فیلم' : 'Stop film') : (isFa ? 'پخش فیلم' : 'Play film')}
             </button>
-          </div>
-        </div>
       </section>
 
       {/* =====================================================================
@@ -122,8 +150,8 @@ export default function BaldrHome() {
               </div>
             </div>
 
-            <div className="studio-gallery md:col-span-8" data-count={studioImages.length}>
-              {studioImages.map(image => (
+            <div className="studio-gallery md:col-span-8" data-count="1">
+              {studioImages.slice(0,1).map(image => (
                 <Link key={image} href={aboutHref} className="spread-image group"
                   aria-label={isFa ? 'آشنایی با استودیو بالدر' : 'About Baldr Studio'}
                 >
@@ -141,14 +169,18 @@ export default function BaldrHome() {
         <div className="spread-inner">
 
           <div className="photo-spread-grid grid grid-cols-1 md:grid-cols-12">
-            <Link href={projectsHref} className="spread-image group md:col-span-8">
+            <div className="project-pair md:col-span-8">
+            <Link href={projectsHref} className="spread-image group">
               <img loading="lazy" decoding="async"
                 src={sections.projects?.images?.[0] ?? "/images/project-tehran-penthouse.webp"}
                 alt={sections.projects?.images?.length ? (isFa ? "عکس پروژهٔ بالدر" : "Baldr project photo") : "Tehran Contemporary Residence"}
                 className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
               />
             </Link>
-
+            <Link href={projectsHref} className="spread-image" aria-label={isFa?'پروژه‌ها':'Projects'}>
+              <img src={studioImages[1] || '/images/baldr-prod-table-arch.webp'} alt="" loading="lazy"/>
+            </Link>
+            </div>
             <div className="md:col-span-4 self-center">
               <span lang="en" className="spread-label">PROJECTS</span>
               <Link
@@ -177,10 +209,11 @@ export default function BaldrHome() {
         </div>
       </section>
 
+      <div ref={track} className="day-track">
       <section className="spread home-scene product-spread" data-night={night}>
-        <div className="light-controls" dir="ltr">
+        <div className="dusk-rail" dir="ltr">
           {[false,true].map(value=><button type="button" key={String(value)} aria-pressed={night===value}
-            aria-label={value?(isFa?'شب':'Night'):(isFa?'روز':'Day')} onClick={()=>setNight(value)}>
+            aria-label={value?(isFa?'شب':'Night'):(isFa?'روز':'Day')} onClick={()=>selectLight(value)}>
             {value?<Moon size={18}/>:<Sun size={18}/>}
           </button>)}
         </div>
@@ -202,6 +235,7 @@ export default function BaldrHome() {
         </div>
       </section>
 
+      </div>
       <section className="spread photo-spread catalogue-spread">
         <div className="spread-inner">
 
