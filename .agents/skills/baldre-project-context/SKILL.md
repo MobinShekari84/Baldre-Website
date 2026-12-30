@@ -6,7 +6,7 @@ description: >-
 
 # Baldr Lighting Project Context (Alias)
 
-See comprehensive master context at [baldr-project-context/SKILL.md](file:///home/mobin_shekari/Documents/Baldre-Website/.agents/skills/baldr-project-context/SKILL.md).
+See comprehensive master context at [baldr-project-context/SKILL.md](../baldr-project-context/SKILL.md).
 
 * **Brand Name:** Baldr (بالدر).
 * **Geometry:** Sharp edges (`rounded-none`).

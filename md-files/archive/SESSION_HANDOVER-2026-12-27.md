@@ -173,7 +173,7 @@ npm run dev -- -p 3000
 2. **تگ رسمی گیت:** `backup-light-theme-v1.0`
 3. **پوشه اسنپ‌شات مستقیم محلی:** `backups/light-theme-v1-snapshot/` (حاوی کل سورس کد، تمام تصاویر WebP، ویدیوی ۱۰۸۰p، کاتالوگ و کلیه اسناد `md-files`)
 4. **آرشیو فشرده:** `backups/baldr-light-theme-backup-2026-11-16.tar.gz` (حجم ۱۰۰ مگابایت)
-5. **سند راهنمای بازگردانی:** [md-files/BACKUP_RESTORATION_GUIDE.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/BACKUP_RESTORATION_GUIDE.md)
+5. **سند راهنمای بازگردانی:** [md-files/BACKUP_RESTORATION_GUIDE.md](../BACKUP_RESTORATION_GUIDE.md)
 
 ---
 
@@ -210,7 +210,7 @@ npm run dev -- -p 3000
 - [md-files/FOSCARINI_DEEP_RESEARCH_AND_HOMEPAGE_REDESIGN_FA.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/FOSCARINI_DEEP_RESEARCH_AND_HOMEPAGE_REDESIGN_FA.md)
 - [md-files/Foscarini_Benchmark_and_Implementation_Log.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/Foscarini_Benchmark_and_Implementation_Log.md)
 - [md-files/FOSCARINI_ARTISTIC_EDITION_SPEC.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/FOSCARINI_ARTISTIC_EDITION_SPEC.md)
-- [md-files/BACKUP_RESTORATION_GUIDE.md](file:///home/mobin_shekari/Documents/Baldre-Website/md-files/BACKUP_RESTORATION_GUIDE.md)
+- [md-files/BACKUP_RESTORATION_GUIDE.md](../BACKUP_RESTORATION_GUIDE.md)
 
 ---
 
