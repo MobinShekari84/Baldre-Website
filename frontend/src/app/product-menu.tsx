@@ -69,21 +69,22 @@ export function HeaderSearch({data, fa, close, open, toggle}: Props) {
 type MenuProps = {
   open:boolean;
   base?:string;
+  projects?:boolean;
   types: {href: string; label: string}[];
   fa: boolean;
   close: () => void;
 };
 
-export function ProductMenu({types, fa, close, open, base}: MenuProps) {
+export function ProductMenu({types, fa, close, open, base, projects}: MenuProps) {
   return (
-    <nav inert={!open} id={base?'product-menu':'world-menu'} aria-label={!base?(fa?'جهان بالدر':'Baldr World'):fa ? 'محصولات' : 'Products'} className="product-menu"
+    <nav inert={!open} id={projects?'projects-menu':base?'products-menu':'world-menu'} aria-label={projects?(fa?'پروژه‌ها':'Projects'):!base?(fa?'جهان بالدر':'Baldr World'):fa ? 'محصولات' : 'Products'} className="product-menu"
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       {types.map(({href, label}, index) => (
-        <Link key={href} href={href} style={{transitionDelay: open ? `${index * 25}ms` : undefined}}>
+        <Link key={href} href={href} onClick={close} style={{transitionDelay: open ? `${index * 25}ms` : undefined}}>
           {label}
         </Link>
       ))}
-      {base && <Link className="menu-collection" href={base}>{fa?'مجموعهٔ کامل':'Full collection'}</Link>}
+      {base && <Link className="menu-collection" href={base} onClick={close}>{projects?(fa?'همهٔ پروژه‌ها':'All projects'):fa?'مجموعهٔ کامل':'Full collection'}</Link>}
     </nav>
   );
 }

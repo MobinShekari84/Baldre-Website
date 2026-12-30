@@ -134,7 +134,6 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
 .studio-gallery {direction:ltr}
 .studio-gallery img {display:block;border:0}
 .product-spread {overflow:hidden}
-.product-spread .scene-copy {padding-bottom:max(7rem,10svh)}
 .day-track {--dusk:0}
 .product-spread .night-image {opacity:var(--dusk)}
 .product-spread:not(:has(.night-image)) picture img {
@@ -158,7 +157,7 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
 .dusk-rail > button:focus-visible {outline:1px solid white;outline-offset:-6px;border-radius:50%}
 .dusk-rail svg {width:15px;height:15px;fill:currentColor}
 @media(prefers-reduced-motion:no-preference) {
-  .product-spread img {transform:scale(calc(1 + .025 * var(--dusk)))}
+  .product-spread img {transform:scale(calc(1 + var(--day-zoom, .085) + .025 * var(--dusk)))}
 }
 #manifesto .studio-gallery {align-self:end}
 #manifesto .studio-gallery a:first-child {align-self:end}
@@ -202,7 +201,7 @@ a[data-active=true] > .type-marker { width: .65em; opacity: 1; }
 .hero-actions a {border:1px solid currentColor; padding:.5rem 1.25rem}
 .hero-actions a:hover {background:white;color:#141416;border-color:white}
 .hero-actions button:hover {text-decoration:underline;text-underline-offset:.35em}
-.photo-spread .spread-label, .scene-copy .spread-label {font-size:.75rem;letter-spacing:.1em;margin-bottom:1.4rem}
+.photo-spread .spread-label, .scene-copy .spread-label, .craft-marker .spread-label {font-size:.75rem;letter-spacing:.1em;margin-bottom:1.4rem}
 .photo-spread .self-center {max-width:24rem; justify-self:center}
 .editorial-home[dir=rtl] :is(.photo-spread,.hero-copy,.scene-copy) p {line-height:1.8}
 @media (max-width:800px) {
@@ -339,7 +338,6 @@ html:has(.member-dialog[open]) {overflow:hidden}
 #manifesto .studio-gallery a:first-child {align-self:stretch}
 #manifesto .studio-gallery img,.project-pair img {width:100%;height:100%;object-fit:cover}
 .project-pair {display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(1rem,6vw,7rem);direction:ltr}
-:is(#manifesto,#projects-spread) .self-center {padding-inline:3vw}
 :is(#manifesto,#projects-spread) .self-center a {display:flex;flex-direction:column-reverse}
 :is(#manifesto,#projects-spread) .self-center p {text-align:start}
 .day-track {height:185svh}
@@ -381,4 +379,71 @@ html:has(.member-dialog[open]) {overflow:hidden}
 }
 @media(min-width:768px) and (orientation:portrait){
  #manifesto .studio-gallery,.project-pair {grid-column:1}
+}
+
+.scene-product-link {position:absolute;inset:0}
+.dusk-rail {z-index:1}
+.photo-spread .self-center a {
+  display:flex;flex-direction:column-reverse;align-items:flex-start;gap:.65rem;
+}
+.photo-spread .self-center svg {color:#e40521;flex:none}
+.craft-scene {--craft-inset:12vw;--craft-padding:1.75rem}
+.craft-scene .scene-copy {
+  margin:12svh var(--craft-inset) 20svh auto;padding:var(--craft-padding);width:fit-content;
+  max-width:min(28rem,76vw);position:relative;
+}
+.craft-scene h2 a {flex-direction:column;align-items:flex-start}
+.craft-scene h2 svg {color:#e40521}
+.editorial-home {--frame-left:7.2vw;--frame-inset:9svh}
+.craft-marker {position:absolute;inset:0;container-type:size;pointer-events:none}
+.craft-marker .spread-label {
+  /* Anchor to (980,120) on the centered 1376 × 768 cover photo. */
+  position:absolute;
+  left:min(calc(100% - 3rem),calc(50% + max(21.22cqw,38.02cqh)));
+  top:max(2rem,calc(50% - max(19.19cqw,34.375cqh)));
+  transform:translate(-50%,-50%);
+  color:white;margin:0;text-shadow:0 1px 4px #0009;
+}
+.craft-scene .scene-copy p {font-size:.875rem;line-height:1.75;color:rgb(255 255 255 / 90%)}
+@media(min-width:768px) and (orientation:landscape) {
+  #manifesto,#projects-spread,.catalogue-spread {
+    padding-block:var(--frame-inset);
+  }
+  /* Extend only the right edge, keeping the copy and left crop boundary fixed. */
+  #manifesto .studio-gallery,.catalogue-spread .photo-spread-grid > .spread-image {
+    margin-right:calc(var(--frame-inset) - 6vw);
+  }
+  #projects-spread {padding-top:5svh;padding-bottom:13svh}
+  #manifesto .spread-inner,#projects-spread .spread-inner,.catalogue-spread .spread-inner {
+    padding:0 6vw 0 var(--frame-left);
+  }
+  .photo-spread .photo-spread-grid {
+    direction:ltr;grid-template-columns:31% 1fr;grid-template-rows:auto;gap:6vw;
+  }
+  .photo-spread .photo-spread-grid > * {grid-column:auto}
+  .photo-spread .photo-spread-grid .self-center {
+    padding:0;align-self:stretch;display:flex;flex-direction:column;
+    justify-content:flex-end;justify-self:stretch;max-width:none;padding-bottom:8svh;
+  }
+  [dir=rtl] .photo-spread .self-center {direction:rtl}
+  .photo-spread .self-center .spread-label {margin-bottom:auto;align-self:flex-end;padding-bottom:2rem}
+  .catalogue-spread .photo-spread-grid > .spread-image {grid-column:2;grid-row:1}
+  .catalogue-spread .photo-spread-grid {gap:4vw}
+  #projects-spread .photo-spread-grid {
+    grid-template-columns:39% 1fr;grid-template-rows:1fr auto;gap:6svh 7.5vw;padding-right:9vw;
+  }
+  #projects-spread .project-pair {display:contents}
+  #projects-spread .spread-image:first-child {grid-row:1/3;grid-column:1}
+  #projects-spread .spread-image:nth-child(2) {grid-column:2;min-height:40svh}
+  #projects-spread .self-center {
+    grid-column:2;align-self:end;width:min(100%,21rem);justify-self:right;padding:0;
+  }
+  #projects-spread .spread-label {align-self:flex-start;margin-bottom:1rem;padding:0}
+}
+@media(max-width:767px),(orientation:portrait) {
+  .catalogue-spread .photo-spread-grid {grid-template-columns:1fr;grid-template-rows:auto auto}
+  .catalogue-spread .photo-spread-grid > * {grid-column:1}
+  .catalogue-spread .spread-image {min-height:48svh}
+  .craft-scene {--craft-inset:7vw}
+  .craft-scene .scene-copy {margin:8rem var(--craft-inset) 15svh auto;max-width:86vw}
 }

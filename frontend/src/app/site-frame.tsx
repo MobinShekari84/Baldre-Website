@@ -4,6 +4,7 @@ import {usePathname} from 'next/navigation';
 import Link from 'next/link';
 import {motion, AnimatePresence} from 'framer-motion';
 import {ArrowUpLeft, ArrowUpRight, X, ChevronDown, Menu} from 'lucide-react';
+import {projectGroups} from './catalog-cards';
 import {HeaderSearch, ProductMenu} from './product-menu';
 import {MemberButton} from './member';
 import {Lang, HomepagePayload, FALLBACK_HOMEPAGE_DATA} from '@/data/baldrData';
@@ -87,7 +88,7 @@ export function SiteFrame({site, children, query = ''}: FrameProps) {
   // Mega menu and mobile drawer states
   const [panel,setPanel] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
-  const menuOpen = panel === 'products' || panel === 'world';
+  const menuOpen = panel === 'projects' || panel === 'products' || panel === 'world';
   const closePanel = () => setPanel('');
   useEffect(() => {
     if (!menuOpen && !isMobileMenuOpen) return;
@@ -150,11 +151,14 @@ export function SiteFrame({site, children, query = ''}: FrameProps) {
     };
   }, []);
 
+  const projectLinks = projectGroups(data.projects,isFa).map(([key,label])=>({
+    label, href: projectsHref+'?category='+encodeURIComponent(key),
+  }));
   const navigation = [
-    {href: productsBase, label: isFa ? 'محصولات' : 'Products'},
-    {href: projectsHref, label: isFa ? 'پروژه‌ها' : 'Projects'},
+    {href: productsBase, menu: 'products', label: isFa ? 'محصولات' : 'Products'},
+    {href: projectsHref, menu: 'projects', label: isFa ? 'پروژه‌ها' : 'Projects'},
     {href: professionalsHref, label: isFa ? 'معماران و متخصصان' : 'Architects & Professionals'},
-    {href: 'world', label: isFa ? 'جهان بالدر' : 'Baldr World'},
+    {href: 'world', menu: 'world', label: isFa ? 'جهان بالدر' : 'Baldr World'},
   ];
   const world = [
     {href: isFa?'/services':'/en/services', label:isFa?'خدمات ما':'Our services'},
@@ -192,10 +196,10 @@ export function SiteFrame({site, children, query = ''}: FrameProps) {
           </Link>
 
           <nav aria-label={isFa ? 'منوی اصلی' : 'Main navigation'} className="home-links hidden lg:flex">
-            {navigation.map(({href,label}) => (href === productsBase || href==='world') ? (
-              <button key={href} type="button" aria-controls={href==='world'?'world-menu':'product-menu'} aria-expanded={panel===(href==='world'?'world':'products')}
-                onClick={()=>toggle(href==='world'?'world':'products')} className="inline-flex items-center gap-1 cursor-pointer">
-                {label}<ChevronDown size={14} className={panel===(href==='world'?'world':'products')?'rotate-180':''}/>
+            {navigation.map(({href,label,menu}) => menu ? (
+              <button key={href} type="button" aria-controls={menu+'-menu'} aria-expanded={panel===menu}
+                onClick={()=>toggle(menu)} className="inline-flex items-center gap-1 cursor-pointer">
+                {label}<ChevronDown size={14} className={panel===menu?'rotate-180':''}/>
               </button>
             ) : <Link key={href} href={href}>{label}</Link>)}
           </nav>
@@ -244,6 +248,7 @@ export function SiteFrame({site, children, query = ''}: FrameProps) {
           </div>
         </div>
 
+        <ProductMenu projects open={panel==='projects'} base={projectsHref} types={projectLinks} fa={isFa} close={closePanel}/>
         <ProductMenu open={panel==='world'} types={world} fa={isFa} close={closePanel}/>
         <ProductMenu open={panel==='products'} base={productsBase} types={lightingTypes} fa={isFa} close={closePanel}/>
 
@@ -271,9 +276,9 @@ export function SiteFrame({site, children, query = ''}: FrameProps) {
 
               <div className="p-6 flex flex-col gap-4">
                 <nav aria-label={isFa ? 'منوی اصلی' : 'Main navigation'}>
-                  {navigation.map(({href,label})=> (href===productsBase || href==='world') ? (
+                  {navigation.map(({href,label,menu}) => menu ? (
                     <button key={href} className="w-full py-5 text-xl border-b border-white/20 flex items-center justify-between"
-                      onClick={()=>{setIsMobileMenuOpen(false);setPanel(href==='world'?'world':'products')}}>
+                      onClick={()=>{setIsMobileMenuOpen(false);setPanel(menu)}}>
                       {label}<ChevronDown size={20}/>
                     </button>
                   ) : (

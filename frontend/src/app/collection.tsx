@@ -5,7 +5,7 @@ import {Suspense, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 import {ArrowUp, Images, Search, X} from 'lucide-react';
-import {type Card, productCard, projectCard, unique} from './catalog-cards';
+import {type Card, projectGroups, projectGroup, productCard, projectCard, unique} from './catalog-cards';
 import {SiteFrame, useBaldrSite} from './site-frame';
 import {MemberButton} from './member';
 import './collection.css';
@@ -45,9 +45,13 @@ function Index({kind}:{kind:Kind}) {
   const [sort,setSort]=useState('default');
   const cards=product?data.products.map(p=>productCard(p,fa)):data.projects.map(p=>projectCard(p,fa));
   const options=product?lightingTypes.map(c=>[c.slug,c.label]):
-    [...new Map(data.projects.map(p=>[p.sector_en,fa?p.sector_fa.split(' (')[0]:p.sector_en]))];
+    projectGroups(data.projects,fa);
+  if (!product && selected && !options.some(([key])=>key===selected)) {
+    const legacy=data.projects.find(p=>p.sector_en===selected);
+    if (legacy) options.push([selected,fa?legacy.sector_fa:selected]);
+  }
   const clean=(s:string)=>s.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌-]/g,'');
-  const results=cards.filter(c=>(!selected||selected===c.group)&&clean(c.keywords).includes(clean(search)));
+  const results=cards.filter((c,i)=>(!selected||selected===c.group||(!product && selected===projectGroup(data.projects[i])))&&clean(c.keywords).includes(clean(search)));
   if(sort==='name') results.sort((a,b)=>a.name.localeCompare(b.name,site.lang));
   const title=product?(fa?'محصولات':'Products'):(fa?'پروژه‌ها':'Projects');
   const hint=product?(fa?'جست‌وجوی محصول':'Search for a product'):(fa?'جست‌وجوی پروژه':'Search for a project');
@@ -76,7 +80,7 @@ function Index({kind}:{kind:Kind}) {
       </motion.div>
       </AnimatePresence>
       {!results.length && <div className="index-empty" role="status">
-        <p>{fa?'نتیجه‌ای پیدا نشد.':'No matches found.'}</p>
+        <p>{!product && !search ? (fa?'هنوز پروژه‌ای در این دسته ثبت نشده است.':'No projects in this category yet.') : fa?'نتیجه‌ای پیدا نشد.':'No matches found.'}</p>
         <Link href={base} onClick={()=>setSearch('')}>{fa?'نمایش همه':'Show all'}</Link>
       </div>}
       <button className="index-top" onClick={()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}>

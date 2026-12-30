@@ -41,7 +41,10 @@ export default function BaldrHome() {
       frame=0;
       const distance=el.offsetHeight-scene.clientHeight;
       if(reduced.matches || distance<=0){previous=-1;return;}
-      const t=Math.min(1,Math.max(0,(-el.getBoundingClientRect().top/distance-.08)/.84));
+      const progress=Math.min(1,Math.max(0,-el.getBoundingClientRect().top/distance));
+      const entry=Math.min(1,progress/.28);
+      el.style.setProperty('--day-zoom',String(.085*(1-entry)**2));
+      const t=Math.min(1,Math.max(0,(progress-.28)/.64));
       if(t===previous) return;
       const mix=t*t*(3-2*t);
       el.style.setProperty('--dusk',String(mix));
@@ -65,10 +68,11 @@ export default function BaldrHome() {
   },[]);
   const localizedCopy = (section: HomepageSectionContent | undefined, field: 'title' | 'body', fa = '', en = '') =>
     section?.[`${field}_${lang}`]?.trim() || (isFa ? fa : en);
-  const craftBody = localizedCopy(sections.craft, 'body');
-
-  // Arrow icons matching language direction
-  const ActionArrow = isFa ? ArrowUpLeft : ArrowUpRight;
+  const craftBody = localizedCopy(
+    sections.craft, 'body',
+    'هر چراغ با تراش سنگ و پرداخت فلز شکل می‌گیرد.',
+    'Each light takes shape as stone is cut and metal is polished.',
+  );
 
   useEffect(() => {
     if (!home.current || !('IntersectionObserver' in window)) return;
@@ -131,7 +135,7 @@ export default function BaldrHome() {
                   <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                     {localizedCopy(sections.studio, 'title', 'چراغ چیست؟', "What's in a lamp?")}
                   </h2>
-                  <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight size={30} aria-hidden="true" />
                 </Link>
 
                 {/* Layer 4: Narrative Body */}
@@ -194,7 +198,7 @@ export default function BaldrHome() {
                     'Light in a Tehran penthouse',
                   )}
                 </h2>
-                <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpLeft size={30} aria-hidden="true" />
               </Link>
 
               <p className="text-[15px] text-[#444444] leading-relaxed text-start font-light">
@@ -222,17 +226,8 @@ export default function BaldrHome() {
           <img loading="lazy" decoding="async" src={sections.product?.images?.[0] ?? "/images/baldr-wide-pendant.webp"} alt="" />
         </picture>
         {sections.product?.images?.[1] && <img className="night-image" loading="lazy" src={sections.product.images[1]} alt=""/>}
-        <div className="scene-copy">
-          <span lang="en" className="spread-label">PRODUCT</span>
-          <h2><Link href={`${productsBase}/vector-linear-suspension`}>{localizedCopy(sections.product, 'title', 'چراغ آویز وکتور', 'Vector pendant')} <ActionArrow /></Link></h2>
-          <p>
-            {localizedCopy(
-              sections.product, 'body',
-              'خطی باریک از نور، بالای میز.',
-              'A slender line of light above the table.',
-            )}
-          </p>
-        </div>
+        <Link className="scene-product-link" href={`${productsBase}/vector-linear-suspension`}
+          aria-label={localizedCopy(sections.product, 'title', 'چراغ آویز وکتور', 'Vector pendant')} />
       </section>
 
       </div>
@@ -262,7 +257,7 @@ export default function BaldrHome() {
                 <h2 className="text-xl sm:text-2xl font-medium leading-snug tracking-tight">
                   {localizedCopy(sections.catalogue, 'title', 'کاتالوگ چراغ‌های بالدر ۲۰۲۶', 'The 2026 Baldr lighting catalogue')}
                 </h2>
-                <ActionArrow className="w-5 h-5 text-[#E40521] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight size={30} aria-hidden="true" />
               </a>
 
               <p className="text-[15px] text-[#444444] leading-relaxed text-justify font-light">
@@ -277,11 +272,18 @@ export default function BaldrHome() {
         </div>
       </section>
 
-      <section className="spread home-scene">
+      <section id="craft" className="spread home-scene craft-scene">
         <img loading="lazy" decoding="async" src={sections.craft?.images?.[0] ?? "/images/ai-docs/baldr-artistic-atelier.webp"} alt="" />
-        <div className="scene-copy">
+        <div className="craft-marker">
           <span lang="en" className="spread-label">CRAFT</span>
-          <h2><Link href={aboutHref}>{localizedCopy(sections.craft, 'title', 'از سنگ و فلز تا چراغ', 'From stone and metal to light')} <ActionArrow /></Link></h2>
+        </div>
+        <div className="scene-copy">
+          <h2>
+            <Link href={aboutHref}>
+              <ArrowUpLeft size={30} aria-hidden="true" />
+              {localizedCopy(sections.craft, 'title', 'از سنگ و فلز تا چراغ', 'From stone and metal to light')}
+            </Link>
+          </h2>
           {craftBody && <p>{craftBody}</p>}
         </div>
       </section>

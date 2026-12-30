@@ -43,3 +43,24 @@ export function projectCard(p:BaldrProject, fa:boolean):Card {
     photos,backup:['/images/hero-architectural-lighting.webp','/images/project-art-gallery.webp']};
 }
 
+
+export function projectGroups(projects: BaldrProject[], fa: boolean): string[][] {
+  const groups = new Map([
+    ['residential', fa ? 'مسکونی' : 'Residential'],
+    ['office', fa ? 'اداری' : 'Office'],
+    ['commercial', fa ? 'تجاری' : 'Commercial'],
+  ]);
+  for (const p of projects) {
+    const key = projectGroup(p);
+    if (!groups.has(key)) groups.set(key, fa ? p.sector_fa.split(' (')[0] : p.sector_en);
+  }
+  return [...groups];
+}
+
+export function projectGroup(p: BaldrProject) {
+  const sector = p.sector_en + ' ' + p.sector_fa;
+  if (/office|administrative|اداری/i.test(sector)) return 'office';
+  if (/commercial|retail|تجاری/i.test(sector)) return 'commercial';
+  if (/residen|villa|مسکونی|ویلا/i.test(sector)) return 'residential';
+  return p.sector_en;
+}
